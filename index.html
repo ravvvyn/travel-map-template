@@ -473,7 +473,7 @@ function buildSidebar(){
       const row=document.createElement('div');
       row.className='trip-item'; row.dataset.year=t.y;
       row.dataset.text=(t.name+t.region+t.country).toLowerCase();
-      const label=[t.country,t.region,t.name].filter(Boolean).join(' - ');
+      const label=[t.country,t.region,t.name].filter(Boolean).filter((v,i,a)=>i===0||v!==a[i-1]).join(' - ');
       row.innerHTML=`<span class="pin-dot" style="background:var(--${t.g})"></span><span class="txt"><span class="name">${label}</span></span>`;
       const pinEl=()=>{const key=t.lat.toFixed(3)+','+t.lng.toFixed(3);const m=placeLayer.getLayers().find(l=>(l._place.lat.toFixed(3)+','+l._place.lng.toFixed(3))===key);const el=m&&m.getElement();return el&&el.querySelector('.pin');};
       row.addEventListener('mouseenter',()=>{const el=pinEl();if(el)el.classList.add('pin-hover');});
@@ -633,7 +633,7 @@ function renderAll(){
 
   function msg(t){$('ed-msg').textContent=t;}
   function saveLocal(){
-    try{localStorage.setItem('travel-map-data-v2',JSON.stringify({title:MAP_TITLE,trips:TRIPS,home:HOME}));}catch(e){}
+    try{localStorage.setItem('travel-map-data-v3',JSON.stringify({title:MAP_TITLE,trips:TRIPS,home:HOME}));}catch(e){}
   }
   function applyData(data,announce){
     if(!data||!Array.isArray(data.trips))return false;
@@ -653,7 +653,7 @@ function renderAll(){
       }catch(e){}
     }
     try{
-      const saved=localStorage.getItem('travel-map-data-v2');
+      const saved=localStorage.getItem('travel-map-data-v3');
       if(saved)applyData(JSON.parse(saved));
     }catch(e){}
   })();

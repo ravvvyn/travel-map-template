@@ -365,7 +365,7 @@ map.getPane('basePane').style.pointerEvents = 'none';
 const VISITED_ISO = {'中国':'CHN','台湾':'TWN','日本':'JPN','韩国':'KOR','泰国':'THA','新加坡':'SGP','马来西亚':'MYS','越南':'VNM','印尼':'IDN','埃及':'EGY','澳洲':'AUS','新西兰':'NZL'};
 let visitedIds=new Set();
 let FILTERED_TRIPS=null; // null=全部年份
-function refreshVisited(){visitedIds=new Set((FILTERED_TRIPS||TRIPS).map(t=>t.iso||VISITED_ISO[t.country]).filter(Boolean));}
+function refreshVisited(){visitedIds=new Set((FILTERED_TRIPS||TRIPS).map(t=>t.iso||VISITED_ISO[t.country]).filter(Boolean));if(HOME&&HOME.iso)visitedIds.add(HOME.iso);}
 refreshVisited();
 /* 矢量轮廓只作兜底：详细底图瓦片加载成功后自动隐藏，不再给国家强行上色 */
 function baseStyle(f){
@@ -624,7 +624,7 @@ function renderAll(){
   const DEFAULT_TITLE=MAP_TITLE;
   const $=id=>document.getElementById(id);
   const sidebarEl2=$('sidebar'), editBtn=$('edit-btn');
-  let editing=false, picked=null, pickMarker=null, editIndex=-1;
+  let editing=false, picked=null, pickedFor='', pickMarker=null, editIndex=-1;
   
   const GROUP_BY_ISO={CHN:'cn',HKG:'gr',MAC:'gr',TWN:'gr',JPN:'jk',KOR:'jk',THA:'sea',SGP:'sea',MYS:'sea',VNM:'sea',IDN:'sea',PHL:'sea',KHM:'sea',LAO:'sea',MMR:'sea',BRN:'sea',AUS:'oc',NZL:'oc',FJI:'oc',EGY:'eg',MAR:'eg',KEN:'eg',ZAF:'eg',TZA:'eg',ETH:'eg',NGA:'eg',GHA:'eg',DZA:'eg',TUN:'eg',LBY:'eg',SDN:'eg',AGO:'eg',MOZ:'eg',MDG:'eg',UGA:'eg',RWA:'eg',BWA:'eg',NAM:'eg',ZMB:'eg',ZWE:'eg',SEN:'eg',CIV:'eg',CMR:'eg'};
   // 国家下拉
@@ -659,6 +659,7 @@ function renderAll(){
     if(!data||!Array.isArray(data.trips))return false;
     TRIPS=data.trips; MAP_TITLE=data.title||DEFAULT_TITLE; if('home' in data)HOME=data.home;
     $('ed-title').value=MAP_TITLE;
+    if(HOME){$('ed-home').value=HOME.name||'';$('ed-home-country').value=HOME.country||'';}
     renderAll(); renderEditorList(); saveLocal();
     if(announce)msg(announce);
     return true;
@@ -704,7 +705,7 @@ function renderAll(){
   }
   $('ed-geocode').addEventListener('click',async()=>{
     const q=$('ed-name').value.trim();
-    if(!q){msg('先填城市 / 地点名，再搜索定位。');return;}
+    if(!q){msg('先填城市，再搜索定位。');return;}
     msg('正在搜索定位…');
     try{
       const countryQ=sel.value.trim();
@@ -713,23 +714,31 @@ function renderAll(){
       if(!arr.length){msg('没搜到这个地点，换个写法试试，例如加上国家名：京都 日本。');return;}
       const la=parseFloat(arr[0].lat),lo=parseFloat(arr[0].lon);
       setPicked(la,lo,true);
-      if(sel.value.trim()==='中国'){
+      $('ed-region').value='';
+      if(sel.value.trim()==='中国'&&['香港','澳门','台湾'].includes(q)){sel.value=q;}
+      else if(sel.value.trim()==='中国'){
         const prov=detectProvince(la,lo);
-        if(prov)$('ed-region').value=prov;
+        if(prov&&['香港','澳门','台湾'].includes(prov))sel.value=prov;
+        else if(prov)$('ed-region').value=prov;
       }
+      pickedFor=sel.value.trim()+'|'+q;
       msg('已定位，确认国家和年份后点「添加这个地点」。');
     }catch(e){msg('定位服务连不上（国内可能受限），稍后再试，或换个网络。');}
   });
 
   $('ed-home-set').addEventListener('click',async()=>{
-    const name=$('ed-home').value.trim(), country=$('ed-home-country').value.trim()||'中国';
+    let name=$('ed-home').value.trim(), country=$('ed-home-country').value.trim()||'中国';
     if(!name){msg('先填你家的城市。');return;}
+    if(country==='中国'&&['香港','澳门','台湾'].includes(name)){country=name;$('ed-home-country').value=country;}
+    const homeIso=isoByName(country);
+    if(!homeIso){msg('家的国家没选对：在国家框里输入并从下拉列表里选一个。');return;}
     msg('正在搜索定位…');
     try{
       const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(name+' '+country));
       const arr=await r.json();
       if(!arr.length){msg('没搜到这个城市，换个写法试试。');return;}
-      HOME={name,country,region:name,lat:+parseFloat(arr[0].lat).toFixed(5),lng:+parseFloat(arr[0].lon).toFixed(5)};
+      const hLat=parseFloat(arr[0].lat),hLng=parseFloat(arr[0].lon);
+      HOME={name,country,iso:homeIso,region:country==='中国'?(detectProvince(hLat,hLng)||''):'' ,lat:+hLat.toFixed(5),lng:+hLng.toFixed(5)};
       renderAll();saveLocal();
       map.flyTo([HOME.lat,HOME.lng],6,{duration:0.7});
       msg('已把「'+name+'」设为你的家。');
@@ -738,8 +747,8 @@ function renderAll(){
   $('ed-add').addEventListener('click',()=>{
     const name=$('ed-name').value.trim();
     const year=parseInt($('ed-year').value,10);
-    if(!name){msg('请填写城市 / 地点名。');return;}
-    if(!picked){msg('请先点「搜索定位」获取坐标。');return;}
+    if(!name){msg('请填写城市。');return;}
+    if(!picked||pickedFor!==sel.value.trim()+'|'+name){msg('请先点「搜索定位」获取这个城市的坐标。');return;}
     if(!year){msg('请填写年份。');return;}
     const country=sel.value.trim();
     const iso=isoByName(country);
@@ -747,7 +756,7 @@ function renderAll(){
     const trip={y:year,country,iso,region:$('ed-region').value.trim(),name,lat:picked.lat,lng:picked.lng,g:GROUP_BY_ISO[iso]||'world'};
     if(editIndex>=0){TRIPS[editIndex]=trip;editIndex=-1;$('ed-add').textContent='添加这个地点';msg(`已更新「${name}」。`);}
     else{TRIPS.push(trip);msg(`已添加「${country} - ${name}」，可以继续添加下一个。`);}
-    $('ed-name').value='';$('ed-region').value='';
+    $('ed-name').value='';$('ed-region').value='';picked=null;pickedFor='';if(pickMarker){map.removeLayer(pickMarker);pickMarker=null;}
     renderAll();renderEditorList();saveLocal();
   });
 
@@ -767,7 +776,7 @@ function renderAll(){
         const t=TRIPS[i];editIndex=i;
         $('ed-name').value=t.name;$('ed-region').value=t.region||'';$('ed-year').value=t.y;
         sel.value=t.country||nameByIso(t.iso)||'中国';
-        setPicked(t.lat,t.lng,true);
+        setPicked(t.lat,t.lng,true);pickedFor=sel.value.trim()+'|'+t.name;
         $('ed-add').textContent='保存修改';
         msg(`正在修改「${t.name}」，改完点「保存修改」。`);
       });

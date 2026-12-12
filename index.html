@@ -421,7 +421,7 @@ countryLabelLayer.addTo(map);
 function refreshLabelColors(){
   document.querySelectorAll('.country-label').forEach(el=>el.classList.toggle('visited',visitedIds.has(el.dataset.iso)));
   document.querySelectorAll('.province-label').forEach(el=>{
-    const visited=TRIPS.some(t=>t.country==='中国'&&((t.region&&t.region.split('·')[0].replace(/(省|市)$/,'')===el.dataset.province)||t.name===el.dataset.province));
+    const visited=TRIPS.some(t=>t.country==='中国'&&((t.region&&t.region.split('·')[0].replace(/(省|市)$/,'')===el.dataset.province)||t.name===el.dataset.province))||(HOME&&HOME.country==='中国'&&(HOME.region===el.dataset.province||HOME.name===el.dataset.province));
     el.classList.toggle('visited',visited);
   });
 }

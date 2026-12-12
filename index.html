@@ -269,16 +269,16 @@
         <p class="hint">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「复制数据代码」，粘贴替换你 GitHub 仓库 index.html 里的 TRIPS、HOME 和 MAP_TITLE 三段即可发布。</p>
         <label>地图标题</label>
         <input type="text" id="ed-title" placeholder="例如：小明的 Travel Log">
-        <label>城市 / 地点名</label>
-        <div class="row2"><input type="text" id="ed-name" placeholder="例如：京都"><button class="btn" id="ed-geocode" type="button" style="margin-top:0;flex:0 0 92px;">搜索定位</button></div>
         <label>国家 / 地区</label>
         <input type="text" id="ed-country" list="ed-country-list" placeholder="输入国家名搜索，例如：日本"><datalist id="ed-country-list"></datalist>
+        <label>城市 / 地点名</label>
+        <div class="row2"><input type="text" id="ed-name" placeholder="例如：京都"><button class="btn" id="ed-geocode" type="button" style="margin-top:0;flex:0 0 92px;">搜索定位</button></div>
         <div class="row2">
-          <div><label>省份 / 地区（可选）</label><input type="text" id="ed-region" placeholder="例如：关西"></div>
+          <div><label>省份 / 地区（自动识别）</label><input type="text" id="ed-region" placeholder="搜索定位后自动填"></div>
           <div><label>年份</label><input type="number" id="ed-year" min="1900" max="2100"></div>
         </div>
-        <label>我的家（城市）</label>
-        <div class="row2"><input type="text" id="ed-home" placeholder="例如：上海"><input type="text" id="ed-home-country" list="ed-country-list" placeholder="国家，例如：中国"></div>
+        <label>我的家</label>
+        <div class="row2"><input type="text" id="ed-home-country" list="ed-country-list" placeholder="国家，例如：中国"><input type="text" id="ed-home" placeholder="城市，例如：上海"></div>
         <button class="btn" id="ed-home-set" type="button">搜索并设为我的家</button>
         <button class="btn primary" id="ed-add" type="button">添加这个地点</button>
         <button class="btn" id="ed-blank" type="button">从空白开始（清空全部）</button>
@@ -674,15 +674,29 @@ function renderAll(){
     pickMarker=L.circleMarker([lat,lng],{radius:9,color:'#BC7557',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(map);
     if(fly)map.flyTo([lat,lng],Math.max(map.getZoom(),6),{duration:0.7});
   }
+  function detectProvince(lat,lng){
+    const inRing=(x,y,ring)=>{let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}return inside;};
+    for(const f of CHINA_PROVINCES.features){
+      const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
+      for(const poly of polys){if(inRing(lng,lat,poly[0]))return f.properties.name.replace(/(省|市|自治区|特别行政区|壮族|回族|维吾尔)/g,'');}
+    }
+    return null;
+  }
   $('ed-geocode').addEventListener('click',async()=>{
     const q=$('ed-name').value.trim();
     if(!q){msg('先填城市 / 地点名，再搜索定位。');return;}
     msg('正在搜索定位…');
     try{
-      const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
+      const countryQ=sel.value.trim();
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(countryQ?q+' '+countryQ:q));
       const arr=await r.json();
       if(!arr.length){msg('没搜到这个地点，换个写法试试，例如加上国家名：京都 日本。');return;}
-      setPicked(parseFloat(arr[0].lat),parseFloat(arr[0].lon),true);
+      const la=parseFloat(arr[0].lat),lo=parseFloat(arr[0].lon);
+      setPicked(la,lo,true);
+      if(sel.value.trim()==='中国'){
+        const prov=detectProvince(la,lo);
+        if(prov)$('ed-region').value=prov;
+      }
       msg('已定位，确认国家和年份后点「添加这个地点」。');
     }catch(e){msg('定位服务连不上（国内可能受限），稍后再试，或换个网络。');}
   });

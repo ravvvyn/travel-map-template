@@ -266,7 +266,7 @@
       <div id="sidebar-list"></div>
       <div id="editor">
         <h2>做我的地图</h2>
-        <p class="hint">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「复制数据代码」，粘贴替换你 GitHub 仓库 index.html 里的 TRIPS 数组即可发布。</p>
+        <p class="hint">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「复制数据代码」，粘贴替换你 GitHub 仓库 index.html 里的 TRIPS、HOME 和 MAP_TITLE 三段即可发布。</p>
         <label>地图标题</label>
         <input type="text" id="ed-title" placeholder="例如：小明的 Travel Log">
         <label>城市 / 地点名</label>
@@ -745,9 +745,9 @@ function renderAll(){
     applyData({title:'我的 Travel Log',trips:[]},'已清空。现在添加你的第一个地点吧。');
   });
   $('ed-copy').addEventListener('click',async()=>{
-    const code='let TRIPS = '+JSON.stringify(TRIPS,null,2)+';\nlet MAP_TITLE = '+JSON.stringify(MAP_TITLE)+';';
+    const code='let TRIPS = '+JSON.stringify(TRIPS,null,2)+';\nlet HOME = '+JSON.stringify(HOME)+';\nlet MAP_TITLE = '+JSON.stringify(MAP_TITLE)+';';
     try{await navigator.clipboard.writeText(code);msg('数据代码已复制。打开你 GitHub 仓库的 index.html，点铅笔编辑，把原来的 let TRIPS = [...]、let HOME = ... 和 let MAP_TITLE = ... 三段替换成粘贴内容，提交即可。');}
-    catch(e){prompt('复制这段数据代码，替换 index.html 里的 TRIPS 和 MAP_TITLE：',code);}
+    catch(e){prompt('复制这段数据代码，替换 index.html 里的 TRIPS、HOME 和 MAP_TITLE：',code);}
   });
   renderEditorList();
 })();

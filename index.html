@@ -357,7 +357,8 @@ map.getPane('basePane').style.zIndex = 250;
 map.getPane('basePane').style.pointerEvents = 'none';
 const VISITED_ISO = {'中国':'CHN','台湾':'TWN','日本':'JPN','韩国':'KOR','泰国':'THA','新加坡':'SGP','马来西亚':'MYS','越南':'VNM','印尼':'IDN','埃及':'EGY','澳洲':'AUS','新西兰':'NZL'};
 let visitedIds=new Set();
-function refreshVisited(){visitedIds=new Set(TRIPS.map(t=>t.iso||VISITED_ISO[t.country]).filter(Boolean));}
+let FILTERED_TRIPS=null; // null=全部年份
+function refreshVisited(){visitedIds=new Set((FILTERED_TRIPS||TRIPS).map(t=>t.iso||VISITED_ISO[t.country]).filter(Boolean));}
 refreshVisited();
 /* 矢量轮廓只作兜底：详细底图瓦片加载成功后自动隐藏，不再给国家强行上色 */
 function baseStyle(f){
@@ -381,7 +382,7 @@ function renderHome(){
 renderHome();
 function provinceStyle(f){
   const short=f.properties.name.replace(/(省|市|自治区|特别行政区|壮族|回族|维吾尔)/g,'');
-  const visited=TRIPS.some(t=>t.country==='中国'&&((t.region&&t.region.split('·')[0].replace(/(省|市)$/,'')===short)||t.name===short))||(HOME&&HOME.country==='中国'&&(HOME.region===short||HOME.name===short));
+  const visited=(FILTERED_TRIPS||TRIPS).some(t=>t.country==='中国'&&((t.region&&t.region.split('·')[0].replace(/(省|市)$/,'')===short)||t.name===short))||(HOME&&HOME.country==='中国'&&(HOME.region===short||HOME.name===short));
   return visited?{color:'#FFFFFF',weight:1,fillColor:'#BC7557',fillOpacity:1}:{color:'#CBD5DA',weight:0.8,fillColor:'#FFFFFF',fillOpacity:1};
 }
 const provinceLayer=L.geoJSON(CHINA_PROVINCES,{pane:'basePane',style:provinceStyle,interactive:false,
@@ -421,7 +422,7 @@ countryLabelLayer.addTo(map);
 function refreshLabelColors(){
   document.querySelectorAll('.country-label').forEach(el=>el.classList.toggle('visited',visitedIds.has(el.dataset.iso)));
   document.querySelectorAll('.province-label').forEach(el=>{
-    const visited=TRIPS.some(t=>t.country==='中国'&&((t.region&&t.region.split('·')[0].replace(/(省|市)$/,'')===el.dataset.province)||t.name===el.dataset.province))||(HOME&&HOME.country==='中国'&&(HOME.region===el.dataset.province||HOME.name===el.dataset.province));
+    const visited=(FILTERED_TRIPS||TRIPS).some(t=>t.country==='中国'&&((t.region&&t.region.split('·')[0].replace(/(省|市)$/,'')===el.dataset.province)||t.name===el.dataset.province))||(HOME&&HOME.country==='中国'&&(HOME.region===el.dataset.province||HOME.name===el.dataset.province));
     el.classList.toggle('visited',visited);
   });
 }
@@ -524,6 +525,15 @@ const searchClear = document.getElementById('search-clear');
 
 function applyFilters(){
   const q = searchInput.value.trim().toLowerCase();
+  FILTERED_TRIPS = (activeYear==='all' && !q) ? null : TRIPS.filter(t=>{
+    const yearMatch = activeYear==='all' || t.y===Number(activeYear);
+    const textMatch = !q || (t.name+t.region+t.country).toLowerCase().includes(q);
+    return yearMatch && textMatch;
+  });
+  refreshVisited();
+  baseGeoLayer.setStyle(baseStyle);
+  provinceLayer.setStyle(provinceStyle);
+  refreshLabelColors();
 
   document.querySelectorAll('.trip-item').forEach(row=>{
     const yearMatch = activeYear==='all' || String(row.dataset.year)===String(activeYear);
@@ -541,7 +551,7 @@ function applyFilters(){
     const text = (p.name+p.region+p.country).toLowerCase();
     const textMatch = !q || text.includes(q);
     const el = marker.getElement();
-    if(el) el.style.opacity = (yearMatch && textMatch) ? '1' : '0.18';
+    if(el) el.style.display = (yearMatch && textMatch) ? '' : 'none';
   });
 
   clusterLayer.eachLayer(marker=>{
@@ -557,7 +567,7 @@ function applyFilters(){
     if(el){
       const badge = el.querySelector('.cluster-badge');
       if(badge) badge.textContent = filteredPlaces.length;
-      el.style.opacity = filteredPlaces.length>0 ? '1' : '0.18';
+      el.style.display = filteredPlaces.length>0 ? '' : 'none';
     }
   });
 }

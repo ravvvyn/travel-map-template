@@ -37,6 +37,10 @@
   .ed-item:hover{background:var(--bg-elev);}
   .ed-item .del{margin-left:auto;color:var(--text-soft);padding:2px 8px;}
   .ed-item .del:hover{color:#C0392B;}
+  .combo{position:relative;}
+  .combo .suggestions{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(35,32,28,.14);z-index:50;overflow:hidden;display:none;}
+  .combo .suggestions div{padding:9px 12px;font-size:13px;cursor:pointer;}
+  .combo .suggestions div:hover{background:var(--bg-elev);}
   #editor .msg{font-size:12px;color:var(--sea);margin-top:10px;min-height:16px;line-height:1.6;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -269,17 +273,20 @@
         <p class="hint">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「复制数据代码」，粘贴替换你 GitHub 仓库 index.html 里的 TRIPS、HOME 和 MAP_TITLE 三段即可发布。</p>
         <label>地图标题</label>
         <input type="text" id="ed-title" placeholder="例如：小明的 Travel Log">
-        <label>国家 / 地区</label>
-        <input type="text" id="ed-country" list="ed-country-list" placeholder="输入国家名搜索，例如：日本"><datalist id="ed-country-list"></datalist>
-        <label>城市 / 地点名</label>
+        <label>我的家</label>
+        <div class="row2">
+          <div class="combo"><input type="text" id="ed-home-country" placeholder="国家，例如：中国" autocomplete="off"><div class="suggestions"></div></div>
+          <input type="text" id="ed-home" placeholder="城市，例如：上海">
+        </div>
+        <button class="btn" id="ed-home-set" type="button">搜索并设置我的家</button>
+        <label>国家</label>
+        <div class="combo"><input type="text" id="ed-country" placeholder="输入国家名搜索，例如：中国" autocomplete="off"><div class="suggestions"></div></div>
+        <label>城市</label>
         <div class="row2"><input type="text" id="ed-name" placeholder="例如：京都"><button class="btn" id="ed-geocode" type="button" style="margin-top:0;flex:0 0 92px;">搜索定位</button></div>
         <div class="row2">
-          <div><label>省份 / 地区（自动识别）</label><input type="text" id="ed-region" placeholder="搜索定位后自动填"></div>
+          <div><label>省份（自动识别）</label><input type="text" id="ed-region" placeholder="搜索定位后自动填"></div>
           <div><label>年份</label><input type="number" id="ed-year" min="1900" max="2100"></div>
         </div>
-        <label>我的家</label>
-        <div class="row2"><input type="text" id="ed-home-country" list="ed-country-list" placeholder="国家，例如：中国"><input type="text" id="ed-home" placeholder="城市，例如：上海"></div>
-        <button class="btn" id="ed-home-set" type="button">搜索并设为我的家</button>
         <button class="btn primary" id="ed-add" type="button">添加这个地点</button>
         <button class="btn" id="ed-blank" type="button">从空白开始（清空全部）</button>
         <button class="btn primary" id="ed-copy" type="button">复制数据代码（发布到 GitHub 用）</button>
@@ -623,7 +630,20 @@ function renderAll(){
   // 国家下拉
   const sel=$('ed-country');
   const feats=WORLD_GEOJSON.features.map(f=>({iso:f.id,name:CN_NAME[f.id]||f.properties.name})).sort((a,b)=>a.name.localeCompare(b.name,'zh'));
-  $('ed-country-list').innerHTML=feats.map(f=>`<option value="${f.name}"></option>`).join('');
+  function attachCombo(input){
+    const box=input.parentElement.querySelector('.suggestions');
+    function show(){
+      const q=input.value.trim();
+      const list=feats.filter(f=>!q||f.name.includes(q)).slice(0,8);
+      box.innerHTML=list.map(f=>`<div>${f.name}</div>`).join('');
+      box.style.display=list.length?'block':'none';
+      box.querySelectorAll('div').forEach(d=>d.addEventListener('mousedown',e=>{e.preventDefault();input.value=d.textContent;box.style.display='none';}));
+    }
+    input.addEventListener('input',show);
+    input.addEventListener('focus',show);
+    input.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',150));
+  }
+  attachCombo(sel); attachCombo($('ed-home-country'));
   sel.value='中国';
   const isoByName=n=>{const f=feats.find(x=>x.name===n);return f?f.iso:null;};
   const nameByIso=iso=>{const f=feats.find(x=>x.iso===iso);return f?f.name:'';};

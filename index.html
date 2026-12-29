@@ -274,7 +274,7 @@
       <div id="sidebar-list"></div>
       <div id="editor">
         <h2>做我的地图</h2>
-        <p class="hint">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「复制数据代码」，粘贴替换你 GitHub 仓库 index.html 里的 TRIPS、HOME 和 MAP_TITLE 三段即可发布。</p>
+        <p class="hint">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「下载 index.html」，把下载的文件拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。</p>
         <label>地图标题</label>
         <input type="text" id="ed-title" placeholder="例如：小明的 Travel Log">
         <label>我的家</label>
@@ -293,7 +293,9 @@
         </div>
         <button class="btn primary" id="ed-add" type="button">添加这个地点</button>
         <button class="btn" id="ed-blank" type="button">从空白开始（清空全部）</button>
-        <button class="btn primary" id="ed-copy" type="button">复制数据代码（发布到 GitHub 用）</button>
+        <button class="btn primary" id="ed-download" type="button">⤓ 下载 index.html（发布到 GitHub 用）</button>
+        <p class="hint">发布方法：打开你的 GitHub 仓库 → Add file → Upload files → 拖入刚下载的 index.html 覆盖同名文件 → 提交，等约 1 分钟刷新即可。</p>
+        <button class="btn" id="ed-copy" type="button">复制数据代码（备选：手动粘贴发布）</button>
         <p class="msg" id="ed-msg"></p>
         <div id="editor-list"></div>
       </div>
@@ -2172,6 +2174,26 @@ window.openShareStyleMenu=openShareStyleMenu;
   $('ed-blank').addEventListener('click',()=>{
     if(!confirm('清空全部地点，从空白开始做你的地图？'))return;
     applyData({title:'我的 Travel Log',trips:[]},'已清空。现在添加你的第一个地点吧。');
+  });
+  $('ed-download').addEventListener('click',async()=>{
+    msg('正在生成 index.html…');
+    try{
+      const res=await fetch(location.href.split('#')[0],{cache:'no-store'});
+      if(!res.ok)throw new Error('fetch failed');
+      let html=await res.text();
+      const esc=(v,pretty)=>JSON.stringify(v,null,pretty?2:undefined).replace(/</g,'\\u003c');
+      const swap=(re,code)=>{if(!re.test(html))throw new Error('data pattern missing');html=html.replace(re,()=>code);};
+      swap(/^let TRIPS = [\s\S]*?\];$/m,'let TRIPS = '+esc(TRIPS,true)+';');
+      swap(/^let HOME = .*;$/m,'let HOME = '+esc(HOME)+';');
+      swap(/^let MAP_TITLE = .*;$/m,'let MAP_TITLE = '+esc(MAP_TITLE)+';');
+      const titleHtml=String(MAP_TITLE).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      html=html.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+titleHtml+'</title>');
+      html=html.replace(/<h1 id="map-title">[\s\S]*?<\/h1>/,()=>'<h1 id="map-title">'+titleHtml+'</h1>');
+      const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+      const a=document.createElement('a');a.href=url;a.download='index.html';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      msg('已下载 index.html。打开你的 GitHub 仓库，点 Add file → Upload files，把这个文件拖进去覆盖同名文件并提交，等约 1 分钟刷新你的地图网址即可。');
+    }catch(e){msg('生成失败（直接打开本地文件时浏览器不允许读取页面源码）。请在你的地图网址上操作，或用下面的「复制数据代码」备选方式发布。');}
   });
   $('ed-copy').addEventListener('click',async()=>{
     const code='let TRIPS = '+JSON.stringify(TRIPS,null,2)+';\nlet HOME = '+JSON.stringify(HOME)+';\nlet MAP_TITLE = '+JSON.stringify(MAP_TITLE)+';';

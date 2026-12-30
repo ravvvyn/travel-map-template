@@ -1621,12 +1621,44 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       else if(kind==='canton'){ ctx.beginPath(); ctx.moveTo(-0.42*s,0.82*s); ctx.quadraticCurveTo(-0.08*s,0.05*s,-0.3*s,-0.72*s); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0.42*s,0.82*s); ctx.quadraticCurveTo(0.08*s,0.05*s,0.3*s,-0.72*s); ctx.stroke(); [-0.45,0,0.45].forEach(yy=>{ ctx.beginPath(); ctx.ellipse(0,yy*s,(yy===0?0.2:0.34)*s,0.1*s,0,0,Math.PI*2); ctx.stroke(); }); L([[0,-0.72],[0,-0.95]]); }
       else if(kind==='village'){ [-0.45,0.25].forEach((xx,i)=>{ const yy=i?-0.25:0.05; L([[xx-0.42,yy],[xx,yy-0.38],[xx+0.42,yy]]); L([[xx-0.3,yy],[xx-0.3,yy+0.42]]); L([[xx+0.3,yy],[xx+0.3,yy+0.42]]); L([[xx-0.3,yy+0.42],[xx+0.3,yy+0.42]]); }); L([[-0.85,0.82],[0.85,0.82]]); }
       else if(kind==='lake'){ L([[-0.55,-0.05],[0,-0.55],[0.55,-0.05]]); L([[-0.38,-0.05],[-0.38,0.35]]); L([[0.38,-0.05],[0.38,0.35]]); L([[-0.7,0.35],[0.7,0.35]]); [-0.1,0.25].forEach(yy=>{ ctx.beginPath(); for(let i=0;i<=20;i++){ const px=-0.85+1.7*i/20, py=yy+0.45+Math.sin(i/20*Math.PI*3)*0.08; i?ctx.lineTo(px*s,py*s):ctx.moveTo(px*s,py*s);} ctx.stroke(); }); }
-      else if(kind==='garden'){ L([[-0.8,-0.45],[0,-0.8],[0.8,-0.45]]); ctx.beginPath(); ctx.arc(0,0.22*s,0.48*s,0,Math.PI*2); ctx.stroke(); L([[-0.85,0.82],[0.85,0.82]]); }
+      else if(kind==='garden'){ L([[-0.9,-0.4],[0,-0.8],[0.9,-0.4]]); L([[-0.8,-0.4],[-0.8,0.8],[0.8,0.8],[0.8,-0.4]]); ctx.beginPath(); ctx.arc(-0.12*s,0.22*s,s*0.44,0,Math.PI*2); ctx.stroke(); L([[-0.4,0.62],[-0.14,0.02],[0.14,0.62]]); }
       else if(kind==='peaks'){ [[-0.62,0.25],[-0.2,-0.65],[0.25,-0.3],[0.65,0.1]].forEach(p=>{ L([[p[0]-0.16,0.8],[p[0]-0.1,p[1]],[p[0]+0.12,p[1]+0.12],[p[0]+0.16,0.8]]); }); }
       else if(kind==='crane'){ [-0.6,-0.22,0.16].forEach((yy,i)=>{ const w=0.48+i*0.16; L([[-w,yy],[0,yy-0.3],[w,yy]]); L([[-w*0.55,yy],[-w*0.55,yy+0.3]]); L([[w*0.55,yy],[w*0.55,yy+0.3]]); }); L([[-0.85,0.8],[0.85,0.8]]); }
-      else if(kind==='tulou'){ ctx.beginPath(); ctx.ellipse(0,0.1*s,0.82*s,0.58*s,0,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0,0.1*s,0.48*s,0.32*s,0,0,Math.PI*2); ctx.stroke(); L([[-0.12,0.68],[-0.12,0.35],[0.12,0.35],[0.12,0.68]]); }
+      else if(kind==='tulou'){ L([[-0.9,0.8],[-0.75,-0.25],[0.75,-0.25],[0.9,0.8]]); L([[-0.98,-0.25],[0,-0.72],[0.98,-0.25]]); [-0.5,-0.17,0.17,0.5].forEach(x=>{ L([[x,-0.02],[x,0.18]]); L([[x,0.34],[x,0.54]]); }); L([[-0.12,0.8],[-0.12,0.45],[0.12,0.45],[0.12,0.8]]); }
       else if(kind==='pine'){ L([[-0.9,0.8],[-0.25,-0.25],[0.35,0.35],[0.9,0.8]]); ctx.beginPath(); ctx.moveTo(-0.05*s,0.55*s); ctx.quadraticCurveTo(0.05*s,0.05*s,0.35*s,-0.35*s); ctx.stroke(); [-0.55,-0.32].forEach(yy=>{ ctx.beginPath(); ctx.moveTo(-0.15*s,yy*s); ctx.quadraticCurveTo(0.35*s,(yy-0.28)*s,0.85*s,yy*s); ctx.stroke(); }); }
       else if(kind==='coconut'){ ctx.beginPath(); ctx.moveTo(-0.25*s,0.85*s); ctx.quadraticCurveTo(-0.05*s,0.1*s,0.25*s,-0.35*s); ctx.stroke(); [[-0.75,-0.7],[0,-0.9],[0.8,-0.65],[-0.85,-0.25],[0.9,-0.2]].forEach(p=>{ ctx.beginPath(); ctx.moveTo(0.25*s,-0.35*s); ctx.quadraticCurveTo((0.25+p[0])/2*s,(p[1]-0.25)*s,p[0]*s,p[1]*s); ctx.stroke(); }); ctx.beginPath(); ctx.arc(0.12*s,-0.22*s,0.13*s,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(0.38*s,-0.2*s,0.13*s,0,Math.PI*2); ctx.stroke(); }
+      else if(kind==='taishan'){ L([[-0.95,0.8],[-0.45,-0.15],[0.45,-0.15],[0.95,0.8]]); L([[-0.28,-0.15],[-0.28,-0.5],[0.28,-0.5],[0.28,-0.15]]); L([[-0.42,-0.5],[0,-0.78],[0.42,-0.5]]); L([[0,-0.15],[-0.14,0.18],[0.12,0.42],[0,0.8]]); ctx.beginPath(); ctx.arc(0.68,-0.62,s*0.15,0,Math.PI*2); ctx.stroke(); }
+      else if(kind==='tengwang'){ [-0.62,-0.3,0.02].forEach((yy,i)=>{ const w=0.5+i*0.17; L([[-w,yy],[-w*0.6,yy-0.18],[w*0.6,yy-0.18],[w,yy]]); L([[-w*0.62,yy],[-w*0.62,yy+0.26]]); L([[w*0.62,yy], [w*0.62,yy+0.26]]); }); L([[-0.85,0.42],[0.85,0.42]]); [-0.5,0,0.5].forEach(x=>{ ctx.beginPath(); ctx.arc(x*s,0.72*s,s*0.2,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }); }
+      else if(kind==='hongya'){ L([[-0.9,0.85],[-0.55,-0.7],[-0.1,-0.7],[-0.1,0.85]]); [[-0.02,-0.55],[0.08,-0.12],[-0.02,0.32]].forEach(h=>{ L([[h[0],h[1]],[h[0]+0.62,h[1]],[h[0]+0.62,h[1]+0.36],[h[0],h[1]+0.36]],true); L([[h[0]-0.06,h[1]],[h[0]+0.31,h[1]-0.2],[h[0]+0.68,h[1]]]); }); L([[-0.95,0.62],[0.95,0.62]]); L([[0.18,0.38],[0.82,0.38],[0.82,0.62],[0.18,0.62]],true); }
+      else if(kind==='guilin'){ L([[-0.85,0.45],[-0.55,-0.55],[-0.3,0.45]]); L([[-0.25,0.45],[0.05,-0.85],[0.38,0.45]]); L([[0.42,0.45],[0.68,-0.3],[0.92,0.45]]); L([[-0.55,0.68],[0.45,0.68]]); L([[-0.1,0.68],[-0.02,0.42]]); ctx.beginPath(); ctx.arc(0.02*s,0.34*s,s*0.09,0,Math.PI*2); ctx.stroke(); [-0.6,0.15].forEach(x=>{ ctx.beginPath(); ctx.arc(x*s,0.92*s,s*0.22,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); }); }
+      else if(kind==='harbour'){ L([[-0.95,0.25],[-0.35,-0.55],[0.35,0.25]]); L([[0.3,0.25],[0.3,-0.45],[0.58,-0.45],[0.58,0.25]]); L([[0.62,0.25],[0.62,-0.2],[0.88,-0.2],[0.88,0.25]]); L([[-0.75,0.55],[0.55,0.55],[0.35,0.82],[-0.5,0.82]],true); L([[-0.25,0.55],[-0.25,0.3],[0.2,0.3],[0.2,0.55]]); }
+      else if(kind==='facade'){ L([[-0.55,-0.3],[0,-0.85],[0.55,-0.3]],true); L([[0,-0.98],[0,-0.8]]); L([[-0.68,-0.3],[0.68,-0.3]]); L([[-0.55,-0.3],[-0.55,0.45]]); L([[0.55,-0.3],[0.55,0.45]]); L([[-0.68,0.08],[0.68,0.08]]); ctx.beginPath(); ctx.arc(0,-0.48,s*0.12,0,Math.PI*2); ctx.stroke(); L([[-0.75,0.62],[0.75,0.62]]); L([[-0.85,0.82],[0.85,0.82]]); }
+      else if(kind==='taipei'){ for(let i=0;i<5;i++){ const w=0.34-i*0.035, y=0.8-i*0.3; L([[-w,y],[w,y],[w-0.07,y-0.3],[-w+0.07,y-0.3]],true); } L([[0,-0.7],[0,-0.98]]); L([[-0.65,0.85],[0.65,0.85]]); }
+      else if(kind==='westlake'){ L([[-0.72,0.35],[-0.72,-0.45],[-0.45,-0.75],[-0.18,-0.45],[-0.18,0.35]]); [-0.45,-0.15].forEach(yy=>L([[-0.82,yy],[-0.45,yy-0.18],[-0.08,yy]])); ctx.beginPath(); ctx.arc(0.35*s,0.55*s,s*0.55,Math.PI*1.15,Math.PI*1.85); ctx.stroke(); L([[0.62,0.35],[0.62,0.05]]); ctx.beginPath(); ctx.ellipse(0.62*s,-0.05*s,s*0.2,s*0.11,-0.5,0,Math.PI*2); ctx.stroke(); }
+      else if(kind==='craneTower'){ [-0.6,-0.24,0.12].forEach((yy,i)=>{ const w=0.45+i*0.17; L([[-w,yy],[0,yy-0.28],[w,yy]]); L([[-w*0.55,yy],[-w*0.55,yy+0.3]]); L([[w*0.55,yy],[w*0.55,yy+0.3]]); }); L([[-0.85,0.75],[0.85,0.75]]); L([[0.45,-0.72],[0.78,-0.9]]); L([[0.6,-0.68],[0.9,-0.55]]); }
+      else if(kind==='greatwall'){ L([[-0.95,0.55],[-0.45,0.05],[0.05,0.3],[0.55,-0.25],[0.95,-0.05]]); L([[-0.95,0.85],[-0.45,0.35],[0.05,0.6],[0.55,0.05],[0.95,0.25]]); [[-0.45,0.05],[0.55,-0.25]].forEach(p=>{ L([[p[0]-0.14,p[1]+0.28],[p[0]-0.14,p[1]-0.3],[p[0]+0.14,p[1]-0.3],[p[0]+0.14,p[1]+0.28]]); }); }
+      else if(kind==='watArun'){ L([[-0.28,0.8],[-0.16,-0.55],[0,-0.95],[0.16,-0.55],[0.28,0.8]]); [-0.45,-0.1,0.3].forEach(yy=>L([[-0.3,yy],[0.3,yy]])); L([[-0.72,0.8],[-0.6,-0.05],[-0.48,0.8]]); L([[0.48,0.8],[0.6,-0.05],[0.72,0.8]]); L([[-0.9,0.85],[0.9,0.85]]); }
+      else if(kind==='volcano'){ L([[-0.9,0.8],[-0.18,-0.45],[0.28,-0.45],[0.9,0.8]]); L([[0.05,-0.45],[0,0.1],[0.14,0.5]]); ctx.beginPath(); ctx.ellipse(0.08*s,-0.68*s,s*0.3,s*0.15,0,0,Math.PI*2); ctx.stroke(); }
+      else if(kind==='merlion'){ ctx.beginPath(); ctx.arc(-0.25*s,-0.35*s,s*0.42,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(-0.38*s,-0.45*s,s*0.06,0,Math.PI*2); ctx.fill(); L([[-0.05,-0.2],[0.55,0.05],[0.75,0.4]]); L([[-0.55,0.05],[0.05,0.05],[0.35,0.7],[-0.35,0.8]]); [-0.45,0.15].forEach(x=>{ ctx.beginPath(); ctx.arc(x*s,0.95*s,s*0.22,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); }); }
+      else if(kind==='kiwi'){ ctx.beginPath(); ctx.ellipse(-0.15*s,0,s*0.62,s*0.48,-0.25,0,Math.PI*2); ctx.stroke(); L([[0.38,0.18],[0.95,0.62]]); ctx.beginPath(); ctx.arc(0.28*s,-0.18*s,s*0.06,0,Math.PI*2); ctx.fill(); L([[-0.3,0.42],[-0.3,0.8]]); L([[0.08,0.45],[0.08,0.8]]); L([[-0.85,0.85],[0.7,0.85]]); }
+      else if(kind==='eiffel'){ L([[-0.7,0.85],[-0.18,-0.35],[0,-0.95],[0.18,-0.35],[0.7,0.85]]); L([[-0.45,0.85],[0,0.15],[0.45,0.85]]); [-0.35,0.08,0.5].forEach(yy=>L([[-0.42,yy],[0.42,yy]])); }
+      else if(kind==='liberty'){ L([[0,-0.55],[0,0.55]]); L([[-0.35,0.85],[-0.18,-0.2],[0.18,-0.2],[0.35,0.85]]); L([[0.1,-0.3],[0.55,-0.75]]); ctx.beginPath(); ctx.arc(0.62*s,-0.85*s,s*0.13,0,Math.PI*2); ctx.stroke(); [-0.25,0,0.25].forEach(x=>L([[x,-0.62],[x*1.5,-0.95]])); ctx.beginPath(); ctx.arc(0,-0.48*s,s*0.18,0,Math.PI*2); ctx.stroke(); L([[-0.6,0.85],[0.6,0.85]]); }
+      else if(kind==='bigben'){ L([[-0.28,0.85],[-0.28,-0.35],[0.28,-0.35],[0.28,0.85]]); L([[-0.38,-0.35],[0,-0.95],[0.38,-0.35]]); ctx.beginPath(); ctx.arc(0,-0.05*s,s*0.2,0,Math.PI*2); ctx.stroke(); L([[0,-0.05],[0,-0.2]]); L([[0,-0.05],[0.13,0.02]]); L([[-0.65,0.85],[0.65,0.85]]); }
+      else if(kind==='colosseum'){ L([[-0.9,0.7],[-0.9,-0.35],[0.55,-0.55],[0.9,-0.2],[0.9,0.7]]); [-0.55,0,0.55].forEach(x=>{ ctx.beginPath(); ctx.arc(x*s,0.05*s,s*0.17,Math.PI,0); ctx.stroke(); L([[x-0.17,0.05],[x-0.17,0.5]]); L([[x+0.17,0.05],[x+0.17,0.5]]); }); L([[-0.9,-0.05],[0.9,-0.05]]); }
+      else if(kind==='maple'){ L([[0,-0.95],[0.16,-0.45],[0.55,-0.7],[0.42,-0.28],[0.9,-0.25],[0.5,0.05],[0.72,0.42],[0.22,0.3],[0.12,0.62],[0,0.45],[-0.12,0.62],[-0.22,0.3],[-0.72,0.42],[-0.5,0.05],[-0.9,-0.25],[-0.42,-0.28],[-0.55,-0.7],[-0.16,-0.45]],true); L([[0,0.45],[0,0.9]]); }
+      else if(kind==='ferris'){ ctx.beginPath(); ctx.arc(0,-0.15*s,s*0.68,0,Math.PI*2); ctx.stroke(); for(let i=0;i<6;i++){ const a=i*Math.PI/3; L([[0,-0.15],[Math.cos(a)*0.68,-0.15+Math.sin(a)*0.68]]); } L([[-0.45,0.85],[0,0.45],[0.45,0.85]]); }
+      else if(kind==='archbridge'){ ctx.beginPath(); ctx.arc(0,0.75*s,s*0.72,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0.75*s,s*0.42,Math.PI,0); ctx.stroke(); L([[-0.9,0.15],[0.9,0.15]]); [-0.6,-0.3,0,0.3,0.6].forEach(x=>L([[x,0.15],[x,0.35]])); }
+      else if(kind==='cliffTemple'){ L([[-0.75,0.85],[-0.55,-0.85],[0.15,-0.85],[0.3,0.85]]); [[0.42,-0.5],[0.5,-0.05],[0.58,0.42]].forEach(h=>{ L([[h[0]-0.3,h[1]],[h[0],h[1]-0.24],[h[0]+0.3,h[1]]]); L([[h[0]-0.2,h[1]],[h[0]-0.2,h[1]+0.3],[h[0]+0.2,h[1]+0.3],[h[0]+0.2,h[1]]]); }); }
+      else if(kind==='yurt'){ L([[-0.8,0.55],[-0.55,-0.25],[0.55,-0.25],[0.8,0.55]]); L([[-0.8,0.55],[0.8,0.55]]); L([[-0.55,-0.25],[0,-0.62],[0.55,-0.25]]); L([[-0.16,0.55],[-0.16,0.05],[0.16,0.05],[0.16,0.55]]); L([[-0.95,0.82],[0.95,0.82]]); }
+      else if(kind==='shenyang'){ L([[-0.85,0.85],[-0.85,-0.05],[0.85,-0.05],[0.85,0.85]]); L([[-0.95,-0.05],[0,-0.55],[0.95,-0.05]]); L([[-0.45,-0.42],[0,-0.78],[0.45,-0.42]]); ctx.beginPath(); ctx.arc(0,0.42*s,s*0.26,Math.PI,0); ctx.stroke(); L([[-0.26,0.42],[-0.26,0.85]]); L([[0.26,0.42],[0.26,0.85]]); }
+      else if(kind==='crater'){ L([[-0.95,0.8],[-0.4,-0.45],[0.4,-0.45],[0.95,0.8]]); ctx.beginPath(); ctx.ellipse(0,-0.45*s,s*0.4,s*0.15,0,0,Math.PI*2); ctx.stroke(); L([[-0.4,-0.45],[0,-0.2],[0.4,-0.45]]); }
+      else if(kind==='icecastle'){ [[-0.62,-0.2],[0,-0.75],[0.62,-0.35]].forEach(t=>{ L([[t[0]-0.24,0.8],[t[0]-0.24,t[1]],[t[0],t[1]-0.28],[t[0]+0.24,t[1]],[t[0]+0.24,0.8]]); }); L([[-0.9,0.82],[0.9,0.82]]); }
+      else if(kind==='shaolin'){ [[-0.62,0.1],[-0.2,-0.55],[0.25,-0.25],[0.65,0.2]].forEach(p=>{ L([[p[0]-0.16,0.8],[p[0]-0.1,p[1]],[p[0],p[1]-0.22],[p[0]+0.1,p[1]],[p[0]+0.16,0.8]]); }); L([[-0.9,0.82],[0.9,0.82]]); }
+      else if(kind==='potala'){ L([[-0.9,0.8],[-0.6,-0.25],[0.6,-0.25],[0.9,0.8]]); L([[-0.42,-0.25],[-0.42,-0.65],[0.42,-0.65],[0.42,-0.25]]); [-0.3,0,0.3].forEach(x=>L([[x,-0.5],[x,-0.35]])); L([[-0.95,0.85],[0.95,0.85]]); }
+      else if(kind==='mogao'){ L([[-0.9,0.85],[-0.75,-0.7],[0.75,-0.7],[0.9,0.85]]); [[-0.45,-0.25],[0.05,-0.4],[0.5,-0.15],[-0.2,0.35],[0.35,0.45]].forEach(p=>{ ctx.beginPath(); ctx.arc(p[0]*s,p[1]*s,s*0.17,Math.PI,0); ctx.stroke(); L([[p[0]-0.17,p[1]],[p[0]-0.17,p[1]+0.3]]); L([[p[0]+0.17,p[1]],[p[0]+0.17,p[1]+0.3]]); }); }
+      else if(kind==='qinghai'){ ctx.beginPath(); ctx.ellipse(0,0.35*s,s*0.85,s*0.38,0,0,Math.PI*2); ctx.stroke(); L([[-0.95,-0.25],[-0.4,-0.7],[0.1,-0.3],[0.55,-0.65],[0.95,-0.25]]); L([[0.35,-0.05],[0.65,-0.3]]); L([[0.5,-0.02],[0.82,-0.12]]); }
+      else if(kind==='xixia'){ L([[-0.55,0.8],[-0.35,-0.45],[0,-0.75],[0.35,-0.45],[0.55,0.8]]); L([[-0.95,0.82],[0.95,0.82]]); ctx.beginPath(); ctx.arc(0.68*s,-0.6*s,s*0.15,0,Math.PI*2); ctx.stroke(); }
+      else if(kind==='grape'){ L([[-0.95,0.15],[-0.4,-0.65],[0.15,0.15],[0.6,-0.45],[0.95,0.15]]); [[-0.2,0.35],[0.05,0.35],[-0.08,0.58],[0.18,0.58],[0.05,0.8]].forEach(p=>{ ctx.beginPath(); ctx.arc(p[0]*s,p[1]*s,s*0.14,0,Math.PI*2); ctx.stroke(); }); L([[0,0.2],[0.25,-0.05]]); }
       else if(kind==='plane'){
         ctx.beginPath();
         [[0,-0.95],[0.14,-0.25],[0.9,0.28],[0.9,0.48],[0.14,0.22],[0.14,0.62],[0.42,0.88],[0.42,1],[0,0.82],[-0.42,1],[-0.42,0.88],[-0.14,0.62],[-0.14,0.22],[-0.9,0.48],[-0.9,0.28],[-0.14,-0.25]]
@@ -1641,8 +1673,8 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       }
       ctx.restore();
     }
-    const ICONS={'中国':'pagoda','香港':'skyline','澳门':'tower','台湾':'skyline','日本':'torii','韩国':'palace','泰国':'gate','新加坡':'wave','马来西亚':'towers','印尼':'gate','越南':'boat','埃及':'pyramid','澳洲':'opera','澳大利亚':'opera','新西兰':'mountain'};
-    const PROVINCE_ICONS={'云南':'elephant','四川':'panda','陕西':'warrior','北京':'temple','上海':'pearl','广东':'canton','贵州':'village','浙江':'lake','江苏':'garden','湖南':'peaks','湖北':'crane','福建':'tulou','安徽':'pine','山东':'mountain','海南':'coconut','香港':'skyline','澳门':'tower','台湾':'skyline','江西':'mountain','重庆':'mountain','广西':'mountain'};
+    const ICONS={'中国':'greatwall','香港':'harbour','澳门':'facade','台湾':'taipei','日本':'torii','韩国':'palace','泰国':'watArun','新加坡':'merlion','马来西亚':'towers','印尼':'volcano','越南':'boat','埃及':'pyramid','澳洲':'opera','澳大利亚':'opera','新西兰':'kiwi','法国':'eiffel','美国':'liberty','英国':'bigben','意大利':'colosseum','加拿大':'maple'};
+    const PROVINCE_ICONS={'北京':'temple','天津':'ferris','河北':'archbridge','山西':'cliffTemple','内蒙古':'yurt','辽宁':'shenyang','吉林':'crater','黑龙江':'icecastle','上海':'pearl','江苏':'garden','浙江':'westlake','安徽':'pine','福建':'tulou','江西':'tengwang','山东':'taishan','河南':'shaolin','湖北':'craneTower','湖南':'juzizhou','广东':'canton','广西':'guilin','海南':'coconut','重庆':'hongya','四川':'panda','贵州':'village','云南':'elephant','西藏':'potala','陕西':'warrior','甘肃':'mogao','青海':'qinghai','宁夏':'xixia','新疆':'grape','香港':'harbour','澳门':'facade','台湾':'taipei'};
     const FALLBACK=china?['mountain','wave','pagoda']:['plane','star','mountain','wave','skyline'];
 
     stampData.forEach((st,i)=>{
@@ -1705,7 +1737,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
         ctx.beginPath(); ctx.ellipse(0,0,rx-12,ry-12,0,0,Math.PI*2); ctx.stroke();
         arcText(st.label,0,0,ry-30,-Math.PI/2,false,shape===2?Math.round(fs*0.85):fs,color);
         arcText(`★ ${st.year||T('家','HOME')} ★`,0,0,ry-30,Math.PI/2,true,Math.round(fs*(shape===2?0.8:0.95)),color);
-        stampIcon((china?PROVINCE_ICONS[st.country]:ICONS[st.country])||FALLBACK[i%FALLBACK.length],0,shape===2?r*0.02:0,r*(shape===2?0.22:0.4),color);
+        stampIcon((china?PROVINCE_ICONS[st.country]:ICONS[st.country])||FALLBACK[i%FALLBACK.length],0,shape===2?r*0.02:0,r*(shape===2?0.29:0.4),color);
       }
       /* 做旧：纸色噪点擦出墨迹斑驳 */
       ctx.globalAlpha=1;
@@ -1720,7 +1752,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   }
 
   /* ===== 样式 6 共用：地区特色小插画（扁平图形） ===== */
-  const LANDMARK_KIND={'中国':'panda','香港':'skyline','澳门':'facade','台湾':'taipei','日本':'torii','韩国':'palace','泰国':'elephant','新加坡':'merlion','马来西亚':'towers','印尼':'volcano','越南':'boat','埃及':'pyramid','澳洲':'opera','澳大利亚':'opera','新西兰':'mountain'};
+  const LANDMARK_KIND={'中国':'greatwall','香港':'harbour','澳门':'facade','台湾':'taipei','日本':'torii','韩国':'palace','泰国':'watArun','新加坡':'merlion','马来西亚':'towers','印尼':'volcano','越南':'boat','埃及':'pyramid','澳洲':'opera','澳大利亚':'opera','新西兰':'kiwi','法国':'eiffel','美国':'liberty','英国':'bigben','意大利':'colosseum','加拿大':'maple'};
   function drawLandmark(g,kind,cx,cy,s,P){
     /* P={main,accent,dark,light}; 坐标单位 -1..1 × s */
     g.save(); g.translate(cx,cy);
@@ -1750,20 +1782,23 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       [[-0.78,0.15],[-0.78,0.42],[-0.38,-0.2],[-0.38,0.08],[-0.38,0.36],[0.02,0.05],[0.02,0.35],[0.38,-0.38],[0.38,-0.1],[0.38,0.2],[0.74,0.0],[0.74,0.3]].forEach(p=>g.fillRect(X(p[0]),X(p[1]),X(0.09),X(0.12)));
       rect(-0.95,0.8,1.9,0.09,P.accent);
     } else if(kind==='facade'){ /* 澳门大三巴 */
-      poly([[-0.55,-0.28],[0,-0.82],[0.55,-0.28]],P.main);
+      circ(0.66,-0.72,0.18,P.accent);
+      poly([[-0.58,-0.3],[0,-0.86],[0.58,-0.3]],P.main);
+      rect(-0.03,-1.0,0.06,0.18,P.dark); rect(-0.1,-0.94,0.2,0.05,P.dark);
       circ(0,-0.52,0.13,P.light);
-      rect(-0.62,-0.28,1.24,0.14,P.main);
-      [-0.5,-0.17,0.17,0.5].forEach(x=>rect(x-0.055,-0.14,0.11,0.72,P.main));
-      rect(-0.62,0.12,1.24,0.1,P.accent);
-      rect(-0.68,0.58,1.36,0.14,P.main); rect(-0.78,0.72,1.56,0.12,P.dark);
-      ell(0,0.32,0.14,0.22,P.dark);
+      rect(-0.66,-0.3,1.32,0.13,P.accent);
+      rect(-0.6,-0.17,1.2,0.72,P.main);
+      [-0.42,-0.14,0.14,0.42].forEach(x=>{ ell(x,0.12,0.1,0.2,P.light); rect(x-0.045,-0.1,0.09,0.62,P.dark); });
+      rect(-0.7,0.55,1.4,0.13,P.accent); rect(-0.82,0.68,1.64,0.12,P.dark);
+      ell(0,0.34,0.14,0.21,P.dark);
     } else if(kind==='taipei'){ /* 台北101 */
-      circ(-0.55,-0.6,0.22,P.accent);
-      for(let i=0;i<5;i++){ const w=0.52-i*0.055, y=0.78-i*0.3;
-        poly([[-w/2,y],[w/2,y],[w/2-0.07,y-0.3],[-w/2+0.07,y-0.3]],i%2?P.accent:P.main); }
-      rect(-0.035,-0.95,0.07,0.28,P.dark);
-      rect(-0.62,0.78,1.24,0.1,P.dark);
-      rect(-0.78,0.45,0.24,0.35,P.dark); rect(0.54,0.55,0.24,0.25,P.dark);
+      circ(-0.62,-0.7,0.19,P.accent);
+      for(let i=0;i<6;i++){ const w=0.44-i*0.035, y=0.72-i*0.24;
+        poly([[-w/2,y],[w/2,y],[w/2-0.06,y-0.24],[-w/2+0.06,y-0.24]],P.main);
+        rect(-w/2-0.04,y-0.035,w+0.08,0.05,P.dark); }
+      rect(-0.03,-1.0,0.06,0.32,P.dark);
+      rect(-0.66,0.72,1.32,0.14,P.dark);
+      rect(-0.9,0.5,0.3,0.36,P.accent); rect(0.62,0.56,0.28,0.3,P.accent);
     } else if(kind==='torii'){
       circ(0.58,-0.58,0.24,P.accent);
       [[-0.72,-0.72],[-0.45,-0.88],[0.72,-0.15]].forEach(p=>{ circ(p[0],p[1],0.14,'#F4A9B8'); circ(p[0]+0.12,p[1]+0.08,0.1,'#F7C3CF'); });
@@ -1885,13 +1920,16 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       circ(0,0.08,0.32,P.accent); circ(0,-0.62,0.21,P.main);
       rect(-0.025,-0.98,0.05,0.18,P.dark); rect(-0.7,0.85,1.4,0.08,P.dark);
       rect(-0.85,0.45,0.28,0.4,P.dark); rect(0.58,0.55,0.27,0.3,P.dark);
-    } else if(kind==='canton'){ /* 广东小蛮腰 */
-      circ(0.6,-0.62,0.2,P.accent);
+    } else if(kind==='canton'){ /* 广东广州塔小蛮腰 */
+      circ(0.62,-0.66,0.19,P.accent);
       g.fillStyle=P.main; g.beginPath();
-      g.moveTo(X(-0.44),X(0.85)); g.quadraticCurveTo(X(-0.1),X(0.05),X(-0.3),X(-0.68));
-      g.lineTo(X(0.3),X(-0.68)); g.quadraticCurveTo(X(0.1),X(0.05),X(0.44),X(0.85)); g.closePath(); g.fill();
-      [-0.42,0,0.45].forEach(yy=>ell(0,yy,yy===0?0.2:0.34,0.09,P.light));
-      rect(-0.025,-0.96,0.05,0.3,P.dark); rect(-0.75,0.85,1.5,0.08,P.dark);
+      g.moveTo(X(-0.46),X(0.8)); g.quadraticCurveTo(X(-0.07),X(0.05),X(-0.26),X(-0.66));
+      g.lineTo(X(0.26),X(-0.66)); g.quadraticCurveTo(X(0.07),X(0.05),X(0.46),X(0.8)); g.closePath(); g.fill();
+      [-0.45,-0.15,0.15,0.48].forEach(yy=>ell(0,yy,yy===-0.15||yy===0.15?0.17:0.32,0.075,P.light));
+      line([[-0.3,-0.6],[0.18,0.55]],P.light,0.045); line([[0.3,-0.6],[-0.18,0.55]],P.light,0.045);
+      rect(-0.025,-0.96,0.05,0.32,P.dark);
+      g.strokeStyle=P.dark; g.lineWidth=X(0.07); g.beginPath();
+      g.moveTo(X(-0.95),X(0.88)); g.quadraticCurveTo(0,X(0.62),X(0.95),X(0.88)); g.stroke();
     } else if(kind==='village'){ /* 贵州苗寨 */
       circ(0.62,-0.66,0.19,P.accent);
       poly([[-0.98,0.85],[-0.45,0.05],[0.05,0.85]],P.accent);
@@ -1901,46 +1939,68 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
         rect(h[0]-0.24,h[1],0.48,0.34,P.light);
         rect(h[0]-0.05,h[1]+0.12,0.1,0.22,P.dark);
       });
-    } else if(kind==='westlake'){ /* 浙江西湖 */
-      circ(0.6,-0.62,0.21,P.accent);
-      poly([[-0.95,0.32],[-0.4,-0.25],[0.05,0.32]],P.accent);
-      poly([[0.0,0.32],[0.5,-0.12],[0.95,0.32]],P.dark);
-      [[0.42,-0.55],[0.62,-0.35]].forEach((t,i)=>{
-        poly([[t[0]-0.24,t[1]+0.22],[t[0],t[1]],[t[0]+0.24,t[1]+0.22]],P.main);
-        rect(t[0]-0.13,t[1]+0.22,0.26,0.24,P.light);
+    } else if(kind==='westlake'){ /* 浙江西湖雷峰塔+断桥 */
+      circ(0.68,-0.7,0.19,P.accent);
+      [[0.52,-0.7],[0.68,-0.38],[0.84,-0.06]].forEach(t=>{
+        poly([[-0.55-t[0]/2,t[1]+0.26],[-0.55,t[1]],[-0.55+t[0]/2,t[1]+0.26]],P.dark);
+        rect(-0.55-t[0]*0.34,t[1]+0.26,t[0]*0.68,0.28,P.main);
       });
-      poly([[-0.72,0.55],[0.25,0.55],[0.05,0.78],[-0.5,0.78]],P.main);
-      [-0.55,0.05,0.6].forEach(x=>{ g.strokeStyle=P.accent; g.lineWidth=X(0.08); g.beginPath();
-        g.arc(X(x),X(0.92),X(0.2),Math.PI*1.08,Math.PI*1.92); g.stroke(); });
-    } else if(kind==='garden'){ /* 江苏园林 */
-      circ(-0.62,-0.62,0.2,P.accent);
-      poly([[-0.85,-0.32],[0,-0.72],[0.85,-0.32]],P.dark);
-      rect(-0.72,-0.32,1.44,1.12,P.light);
-      circ(0,0.28,0.46,P.main); circ(0,0.28,0.34,P.accent);
-      poly([[-0.62,0.8],[-0.45,0.35],[-0.28,0.8]],P.dark);
-      ell(0.58,-0.05,0.24,0.13,P.accent,-0.5); ell(0.72,0.28,0.2,0.11,P.accent,0.5);
-      rect(-0.9,0.8,1.8,0.08,P.dark);
-    } else if(kind==='peaks'){ /* 湖南张家界 */
-      circ(0.62,-0.66,0.19,P.accent);
-      [[-0.68,0.3,P.dark],[-0.28,-0.62,P.main],[0.16,-0.28,P.accent],[0.58,0.05,P.main]].forEach(p=>{
-        poly([[p[0]-0.18,0.85],[p[0]-0.12,p[1]],[p[0]+0.14,p[1]+0.14],[p[0]+0.18,0.85]],p[2]);
-        ell(p[0],p[1]-0.04,0.2,0.09,P.accent);
-      });
-      ell(-0.45,-0.45,0.34,0.11,P.light); ell(0.42,-0.58,0.3,0.1,P.light);
-    } else if(kind==='craneTower'){ /* 湖北黄鹤楼 */
-      circ(-0.62,-0.62,0.2,P.accent);
-      [[0.48,-0.68],[0.66,-0.3],[0.86,0.08]].forEach(t=>{
-        poly([[ -t[0],t[1]+0.26],[0,t[1]],[t[0],t[1]+0.26]],P.main);
-        rect(-t[0]*0.62,t[1]+0.26,t[0]*1.24,0.3,P.light);
-      });
-      rect(-0.9,0.72,1.8,0.13,P.dark);
-      ell(0.62,-0.72,0.22,0.09,P.light,-0.3);
-    } else if(kind==='tulou'){ /* 福建土楼 */
-      circ(0.62,-0.66,0.19,P.accent);
-      ell(0,0.18,0.88,0.62,P.main); ell(0,0.12,0.62,0.4,P.accent); ell(0,0.12,0.4,0.25,P.light);
-      rect(-0.1,0.42,0.2,0.42,P.dark);
-      [-0.55,-0.28,0.28,0.55].forEach(x=>rect(x-0.05,0.05,0.1,0.13,P.light));
+      rect(-0.98,0.5,0.85,0.15,P.dark);
+      g.strokeStyle=P.dark; g.lineWidth=X(0.14); g.beginPath();
+      g.moveTo(X(-0.2),X(0.68)); g.quadraticCurveTo(X(0.42),X(0.16),X(0.98),X(0.68)); g.stroke();
+      rect(0.34,0.32,0.17,0.22,P.main);
+      ell(0.68,0.78,0.32,0.13,P.accent,-0.2); ell(0.02,0.86,0.36,0.13,P.accent,0.15);
+      circ(0.58,0.66,0.12,'#F4A9B8');
+    } else if(kind==='garden'){ /* 江苏园林月洞门 */
+      circ(-0.7,-0.72,0.17,P.accent);
+      poly([[-0.95,-0.42],[0,-0.82],[0.95,-0.42]],P.dark);
+      rect(-0.84,-0.42,1.68,1.26,P.light);
+      circ(-0.12,0.24,0.52,P.dark); circ(-0.12,0.24,0.43,P.accent);
+      poly([[-0.42,0.64],[-0.18,-0.02],[0.14,0.64]],P.main);
+      ell(0.62,-0.12,0.3,0.13,P.main,-0.55); ell(0.7,0.22,0.26,0.12,P.accent,0.5);
+      rect(0.52,0.42,0.09,0.42,P.dark);
       rect(-0.95,0.82,1.9,0.08,P.dark);
+    } else if(kind==='juzizhou'){ /* 湖南长沙橘子洲头：青年雕像侧影+橘子树+湘江 */
+      circ(0.68,-0.72,0.17,'#E8871E');
+      /* 湘江波浪 */
+      ell(-0.55,0.78,0.42,0.1,'#2E86AB'); ell(0.35,0.86,0.5,0.1,'#2E86AB'); ell(0.72,0.7,0.3,0.09,'#5B84B5');
+      /* 洲头基座 */
+      poly([[-0.72,0.72],[-0.55,0.42],[0.45,0.42],[0.62,0.72]],P.dark);
+      /* 青年雕像侧影（朝右，头发后飘） */
+      g.fillStyle=P.main; g.beginPath();
+      g.moveTo(X(-0.42),X(0.44));
+      g.lineTo(X(-0.34),X(-0.18)); g.quadraticCurveTo(X(-0.52),X(-0.3),X(-0.5),X(-0.62));
+      g.quadraticCurveTo(X(-0.48),X(-0.92),X(-0.12),X(-0.94));
+      g.quadraticCurveTo(X(0.22),X(-0.92),X(0.24),X(-0.62));
+      g.quadraticCurveTo(X(0.34),X(-0.55),X(0.26),X(-0.46));
+      g.lineTo(X(0.2),X(-0.34)); g.quadraticCurveTo(X(0.3),X(-0.28),X(0.18),X(-0.2));
+      g.lineTo(X(0.12),X(0.02)); g.lineTo(X(0.3),X(0.44)); g.closePath(); g.fill();
+      /* 头发线条 */
+      line([[-0.44,-0.72],[-0.08,-0.82]],P.light,0.05); line([[-0.4,-0.56],[-0.02,-0.66]],P.light,0.05);
+      /* 橘子树 */
+      rect(0.58,0.18,0.09,0.3,P.dark);
+      circ(0.62,-0.08,0.3,P.accent); circ(0.42,0.06,0.2,P.main); circ(0.82,0.04,0.2,P.main);
+      [[0.5,-0.18],[0.74,-0.24],[0.62,0.02],[0.84,-0.06],[0.42,-0.02]].forEach(o=>circ(o[0],o[1],0.07,'#E8871E'));
+    } else if(kind==='craneTower'){ /* 湖北黄鹤楼 */
+      circ(-0.68,-0.72,0.17,P.accent);
+      [[0.36,-0.72],[0.52,-0.32],[0.7,0.08]].forEach(t=>{
+        poly([[-t[0],t[1]+0.26],[-t[0]*0.5,t[1]],[t[0]*0.5,t[1]],[t[0],t[1]+0.26]],P.main);
+        rect(-t[0]*0.56,t[1]+0.26,t[0]*1.12,0.32,P.light);
+        [-0.28,0,0.28].forEach(x=>rect(x*t[0]-0.04,t[1]+0.3,0.08,0.24,P.dark));
+      });
+      rect(-0.82,0.66,1.64,0.15,P.dark);
+      ell(0.56,-0.76,0.26,0.1,P.light,-0.25);
+      line([[0.72,-0.8],[0.96,-0.95]],P.dark,0.055); line([[0.44,-0.72],[0.22,-0.52]],P.dark,0.055);
+      circ(0.94,-0.94,0.06,P.main);
+    } else if(kind==='tulou'){ /* 福建土楼 */
+      circ(0.68,-0.74,0.17,P.accent);
+      poly([[-0.92,0.82],[-0.78,-0.28],[0.78,-0.28],[0.92,0.82]],P.main);
+      g.fillStyle=P.dark; g.beginPath();
+      g.moveTo(X(-0.98),X(-0.24)); g.quadraticCurveTo(0,X(-0.78),X(0.98),X(-0.24));
+      g.quadraticCurveTo(0,X(-0.44),X(-0.98),X(-0.24)); g.closePath(); g.fill();
+      [-0.62,-0.31,0,0.31,0.62].forEach(x=>{ rect(x-0.06,-0.05,0.12,0.16,P.light); rect(x-0.06,0.28,0.12,0.16,P.light); });
+      rect(-0.13,0.48,0.26,0.38,P.dark);
+      rect(-0.98,0.82,1.96,0.08,P.dark);
     } else if(kind==='pine'){ /* 安徽黄山 */
       circ(-0.62,-0.62,0.2,P.accent);
       poly([[-0.98,0.85],[-0.3,-0.2],[0.3,0.45],[0.98,0.85]],P.main);
@@ -1958,6 +2018,204 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       });
       circ(0.14,-0.18,0.14,P.main); circ(0.42,-0.16,0.14,P.main);
       rect(-0.95,0.82,1.9,0.1,P.main);
+    } else if(kind==='taishan'){ /* 山东泰山南天门 */
+      circ(0.66,-0.66,0.2,P.accent);
+      poly([[-0.98,0.85],[-0.48,-0.12],[0.48,-0.12],[0.98,0.85]],P.main);
+      poly([[-0.48,-0.12],[0.48,-0.12],[0.72,0.35],[-0.72,0.35]],P.dark);
+      rect(-0.3,-0.52,0.12,0.42,P.light); rect(0.18,-0.52,0.12,0.42,P.light);
+      poly([[-0.46,-0.52],[0,-0.86],[0.46,-0.52]],P.accent);
+      rect(-0.13,-0.5,0.26,0.4,P.dark);
+      line([[0,-0.05],[-0.16,0.28],[0.14,0.55],[0,0.85]],P.light,0.09);
+      ell(-0.72,0.05,0.3,0.12,P.accent,-0.3);
+    } else if(kind==='tengwang'){ /* 江西滕王阁 */
+      circ(-0.68,-0.7,0.18,P.accent);
+      [[0.44,-0.74],[0.64,-0.38],[0.86,-0.02]].forEach(t=>{
+        poly([[-t[0],t[1]+0.24],[-t[0]*0.55,t[1]],[t[0]*0.55,t[1]],[t[0],t[1]+0.24]],P.main);
+        rect(-t[0]*0.6,t[1]+0.24,t[0]*1.2,0.3,P.light);
+        [-0.35,0,0.35].forEach(x=>rect(x*t[0]-0.04,t[1]+0.28,0.08,0.24,P.dark));
+      });
+      rect(-0.92,0.52,1.84,0.13,P.dark);
+      rect(-0.98,0.65,1.96,0.24,P.accent);
+      [-0.6,0,0.6].forEach(x=>line([[x,0.77],[x+0.34,0.77]],P.light,0.055));
+    } else if(kind==='hongya'){ /* 重庆洪崖洞+轻轨 */
+      circ(-0.7,-0.72,0.17,P.accent);
+      poly([[-0.98,0.88],[-0.78,-0.6],[-0.42,-0.6],[-0.42,0.88]],P.dark);
+      [[-0.34,-0.62],[ -0.2,-0.18],[-0.34,0.26]].forEach((h,i)=>{
+        poly([[h[0]-0.1,h[1]],[h[0]+0.42,h[1]-0.26],[h[0]+0.94,h[1]]],P.main);
+        rect(h[0],h[1],0.84,0.4,i%2?P.light:P.accent);
+        [0.14,0.38,0.62].forEach(x=>rect(h[0]+x,h[1]+0.12,0.12,0.16,P.dark));
+      });
+      rect(-0.98,0.68,1.96,0.07,P.dark);
+      rect(0.05,0.4,0.85,0.28,P.main);
+      [0.16,0.4,0.64].forEach(x=>rect(x,0.47,0.16,0.13,P.light));
+    } else if(kind==='guilin'){ /* 广西桂林山水 */
+      circ(0.68,-0.7,0.19,P.accent);
+      poly([[-0.95,0.42],[-0.58,-0.5],[-0.28,0.42]],P.accent);
+      poly([[-0.3,0.42],[0.04,-0.88],[0.4,0.42]],P.main);
+      poly([[0.38,0.42],[0.68,-0.32],[0.95,0.42]],P.dark);
+      ell(-0.55,-0.28,0.24,0.1,P.light); ell(0.42,-0.5,0.26,0.1,P.light);
+      rect(-0.98,0.42,1.96,0.46,P.accent);
+      poly([[-0.62,0.62],[0.42,0.62],[0.28,0.76],[-0.48,0.76]],P.dark);
+      circ(-0.05,0.38,0.1,P.dark); rect(-0.11,0.46,0.12,0.18,P.main);
+      line([[0.02,0.5],[0.3,0.78]],P.dark,0.06);
+      [-0.6,0.55].forEach(x=>line([[x,0.84],[x+0.35,0.84]],P.light,0.05));
+    } else if(kind==='harbour'){ /* 香港维港 */
+      circ(0.64,-0.7,0.19,P.accent);
+      poly([[-0.98,0.32],[-0.4,-0.52],[0.3,0.32]],P.dark);
+      rect(0.3,-0.52,0.3,0.84,P.main); rect(0.64,-0.24,0.27,0.56,P.dark);
+      [0.38,0.71].forEach(x=>[-0.34,-0.02].forEach(y=>rect(x,y,0.1,0.12,P.light)));
+      poly([[-0.85,0.58],[0.62,0.58],[0.4,0.86],[-0.58,0.86]],P.main);
+      rect(-0.34,0.3,0.56,0.28,P.light); rect(-0.34,0.21,0.56,0.1,P.accent);
+      [-0.55,0.2,0.78].forEach(x=>{ g.strokeStyle=P.accent; g.lineWidth=X(0.07); g.beginPath();
+        g.arc(X(x),X(0.99),X(0.2),Math.PI*1.1,Math.PI*1.9); g.stroke(); });
+    } else if(kind==='greatwall'){ /* 中国长城 */
+      circ(0.66,-0.7,0.2,P.accent);
+      poly([[-0.98,0.88],[-0.5,0.18],[0.05,0.45],[0.55,-0.08],[0.98,0.2],[0.98,0.88]],P.accent);
+      line([[-0.98,0.5],[-0.5,0.0],[0.05,0.28],[0.55,-0.26],[0.98,0.02]],P.main,0.17);
+      [[-0.5,0.0],[0.55,-0.26]].forEach(p=>{
+        rect(p[0]-0.15,p[1]-0.34,0.3,0.42,P.main);
+        [-0.13,-0.02,0.09].forEach(x=>rect(p[0]+x,p[1]-0.44,0.08,0.12,P.main));
+        rect(p[0]-0.06,p[1]-0.16,0.12,0.18,P.light);
+      });
+    } else if(kind==='watArun'){ /* 泰国郑王庙 */
+      circ(-0.68,-0.7,0.19,P.accent);
+      poly([[-0.34,0.66],[-0.2,-0.5],[0,-0.97],[0.2,-0.5],[0.34,0.66]],P.main);
+      [-0.5,-0.14,0.24,0.56].forEach((yy,i)=>rect(-0.36+i*0.02,yy,0.72-i*0.04,0.1,P.accent));
+      poly([[-0.78,0.66],[-0.62,-0.08],[-0.46,0.66]],P.dark);
+      poly([[0.46,0.66],[0.62,-0.08],[0.78,0.66]],P.dark);
+      rect(-0.92,0.66,1.84,0.16,P.dark);
+      [-0.5,0.15].forEach(x=>{ g.strokeStyle=P.accent; g.lineWidth=X(0.07); g.beginPath();
+        g.arc(X(x),X(0.97),X(0.22),Math.PI*1.1,Math.PI*1.9); g.stroke(); });
+    } else if(kind==='kiwi'){ /* 新西兰奇异鸟 */
+      circ(0.62,-0.68,0.2,P.accent);
+      ell(-0.18,0.02,0.64,0.5,P.main,-0.22);
+      ell(-0.3,-0.05,0.34,0.24,P.dark,-0.35);
+      line([[0.36,0.16],[0.96,0.6]],P.dark,0.09);
+      circ(0.26,-0.2,0.06,P.light);
+      rect(-0.34,0.42,0.09,0.4,P.dark); rect(0.04,0.46,0.09,0.36,P.dark);
+      ell(-0.78,-0.55,0.34,0.12,P.accent,-0.6); ell(-0.62,-0.3,0.28,0.1,P.accent,-0.2);
+      rect(-0.95,0.82,1.9,0.08,P.accent);
+    } else if(kind==='eiffel'){
+      circ(0.62,-0.66,0.2,P.accent);
+      poly([[-0.72,0.85],[-0.16,-0.4],[0,-0.96],[0.16,-0.4],[0.72,0.85],[0.42,0.85],[0,0.18],[-0.42,0.85]],P.main);
+      [-0.38,0.05,0.48].forEach(yy=>rect(-0.44,yy,0.88,0.09,P.dark));
+      rect(-0.9,0.85,1.8,0.08,P.dark);
+    } else if(kind==='liberty'){
+      circ(-0.62,-0.68,0.19,P.accent);
+      poly([[-0.36,0.72],[-0.18,-0.18],[0.18,-0.18],[0.36,0.72]],P.main);
+      circ(0,-0.42,0.2,P.main);
+      [-0.28,-0.14,0,0.14,0.28].forEach(x=>line([[x*0.6,-0.56],[x,-0.92]],P.main,0.08));
+      line([[0.12,-0.28],[0.56,-0.74]],P.main,0.13);
+      circ(0.64,-0.86,0.14,P.accent);
+      rect(-0.48,0.72,0.96,0.16,P.dark);
+    } else if(kind==='bigben'){
+      circ(-0.62,-0.66,0.19,P.accent);
+      rect(-0.3,-0.34,0.6,1.2,P.main);
+      poly([[-0.42,-0.34],[0,-0.96],[0.42,-0.34]],P.dark);
+      circ(0,-0.02,0.21,P.light);
+      line([[0,-0.02],[0,-0.16]],P.dark,0.05); line([[0,-0.02],[0.13,0.04]],P.dark,0.05);
+      rect(0.36,0.32,0.5,0.54,P.dark); rect(-0.86,0.32,0.5,0.54,P.dark);
+      rect(-0.95,0.85,1.9,0.08,P.dark);
+    } else if(kind==='colosseum'){
+      circ(0.64,-0.68,0.19,P.accent);
+      poly([[-0.92,0.72],[-0.92,-0.32],[0.5,-0.56],[0.92,-0.18],[0.92,0.72]],P.main);
+      [-0.58,-0.02,0.54].forEach(x=>{ ell(x,0.28,0.17,0.34,P.dark); ell(x,-0.22,0.13,0.2,P.light); });
+      rect(-0.95,0.72,1.9,0.1,P.dark);
+    } else if(kind==='maple'){
+      circ(0.62,-0.68,0.19,P.accent);
+      poly([[0,-0.96],[0.17,-0.46],[0.56,-0.72],[0.43,-0.28],[0.92,-0.26],[0.5,0.05],[0.74,0.44],[0.22,0.3],[0.13,0.64],[0,0.46],[-0.13,0.64],[-0.22,0.3],[-0.74,0.44],[-0.5,0.05],[-0.92,-0.26],[-0.43,-0.28],[-0.56,-0.72],[-0.17,-0.46]],P.main);
+      rect(-0.05,0.44,0.1,0.46,P.dark);
+    } else if(kind==='ferris'){ /* 天津之眼 */
+      circ(0.66,-0.7,0.18,P.accent);
+      g.strokeStyle=P.main; g.lineWidth=X(0.09); g.beginPath(); g.arc(0,X(-0.18),X(0.66),0,Math.PI*2); g.stroke();
+      for(let i=0;i<6;i++){ const a=i*Math.PI/3;
+        line([[0,-0.18],[Math.cos(a)*0.66,-0.18+Math.sin(a)*0.66]],P.main,0.06);
+        circ(Math.cos(a)*0.66,-0.18+Math.sin(a)*0.66,0.11,P.accent); }
+      poly([[-0.48,0.88],[0,0.42],[0.48,0.88]],P.dark);
+    } else if(kind==='archbridge'){ /* 河北赵州桥 */
+      circ(0.66,-0.68,0.19,P.accent);
+      g.fillStyle=P.main; g.beginPath();
+      g.moveTo(X(-0.95),X(0.72)); g.quadraticCurveTo(0,X(-0.28),X(0.95),X(0.72));
+      g.lineTo(X(0.95),X(0.88)); g.lineTo(X(-0.95),X(0.88)); g.closePath(); g.fill();
+      ell(0,0.72,0.44,0.42,P.light); ell(-0.66,0.5,0.16,0.2,P.light); ell(0.66,0.5,0.16,0.2,P.light);
+      [-0.6,-0.3,0,0.3,0.6].forEach(x=>rect(x-0.035,-0.02-Math.abs(x)*0.35,0.07,0.24,P.dark));
+    } else if(kind==='cliffTemple'){ /* 山西悬空寺 */
+      circ(0.68,-0.7,0.18,P.accent);
+      poly([[-0.98,0.88],[-0.58,-0.88],[0.12,-0.88],[0.3,0.88]],P.dark);
+      [[0.44,-0.52],[0.52,-0.05],[0.6,0.42]].forEach(h=>{
+        poly([[h[0]-0.34,h[1]],[h[0],h[1]-0.26],[h[0]+0.34,h[1]]],P.main);
+        rect(h[0]-0.24,h[1],0.48,0.32,P.light);
+        line([[h[0]-0.15,h[1]+0.32],[h[0]-0.3,h[1]+0.55]],P.dark,0.06);
+      });
+    } else if(kind==='yurt'){ /* 内蒙古蒙古包 */
+      circ(0.66,-0.68,0.2,P.accent);
+      poly([[-0.98,0.62],[-0.4,0.1],[0.2,0.62]],P.accent);
+      poly([[0.05,0.62],[0.55,0.22],[0.98,0.62]],P.dark);
+      poly([[-0.62,0.62],[-0.42,-0.28],[0.42,-0.28],[0.62,0.62]],P.light);
+      poly([[-0.5,-0.28],[0,-0.66],[0.5,-0.28]],P.main);
+      rect(-0.16,0.08,0.32,0.54,P.main);
+      rect(-0.95,0.62,1.9,0.24,P.accent);
+    } else if(kind==='shenyang'){ /* 辽宁沈阳故宫大政殿 */
+      circ(0.66,-0.7,0.18,P.accent);
+      rect(-0.85,-0.02,1.7,0.88,P.main);
+      poly([[-0.98,-0.02],[0,-0.58],[0.98,-0.02]],P.dark);
+      poly([[-0.48,-0.44],[0,-0.82],[0.48,-0.44]],P.accent);
+      ell(0,0.48,0.27,0.38,P.dark);
+      [-0.58,0.58].forEach(x=>rect(x-0.09,0.18,0.18,0.3,P.light));
+    } else if(kind==='crater'){ /* 吉林长白山天池 */
+      circ(0.66,-0.7,0.19,P.accent);
+      poly([[-0.98,0.85],[-0.42,-0.42],[0.42,-0.42],[0.98,0.85]],P.main);
+      poly([[-0.42,-0.42],[-0.18,-0.05],[0,-0.18],[0.18,-0.02],[0.42,-0.42]],P.light);
+      ell(0,-0.42,0.4,0.15,P.accent);
+      ell(-0.55,0.3,0.36,0.11,P.light); ell(0.55,0.42,0.32,0.1,P.light);
+    } else if(kind==='icecastle'){ /* 黑龙江冰雪大世界 */
+      circ(0.68,-0.72,0.18,P.accent);
+      [[-0.62,-0.18,P.main],[0,-0.72,P.accent],[0.62,-0.34,P.main]].forEach(t=>{
+        rect(t[0]-0.25,t[1],0.5,0.85-t[1],t[2]);
+        poly([[t[0]-0.3,t[1]],[t[0],t[1]-0.3],[t[0]+0.3,t[1]]],P.light);
+        rect(t[0]-0.07,t[1]+0.3,0.14,0.2,P.light);
+      });
+      rect(-0.95,0.82,1.9,0.09,P.dark);
+    } else if(kind==='shaolin'){ /* 河南少林塔林 */
+      circ(0.68,-0.7,0.18,P.accent);
+      [[-0.64,0.12,P.dark],[-0.22,-0.52,P.main],[0.24,-0.24,P.accent],[0.64,0.18,P.main]].forEach(p=>{
+        poly([[p[0]-0.17,0.82],[p[0]-0.11,p[1]],[p[0],p[1]-0.24],[p[0]+0.11,p[1]],[p[0]+0.17,0.82]],p[2]);
+        rect(p[0]-0.14,p[1]+0.28,0.28,0.08,P.light);
+      });
+      rect(-0.95,0.82,1.9,0.08,P.dark);
+    } else if(kind==='potala'){ /* 西藏布达拉宫 */
+      circ(0.68,-0.72,0.18,P.accent);
+      poly([[-0.98,0.88],[-0.62,-0.22],[0.62,-0.22],[0.98,0.88]],P.light);
+      rect(-0.44,-0.68,0.88,0.46,P.main);
+      rect(-0.5,-0.78,1.0,0.12,P.dark);
+      [-0.3,-0.1,0.1,0.3].forEach(x=>rect(x-0.045,-0.56,0.09,0.16,P.light));
+      [-0.5,-0.18,0.18,0.5].forEach(x=>rect(x-0.05,0.25,0.1,0.18,P.dark));
+    } else if(kind==='mogao'){ /* 甘肃莫高窟 */
+      circ(0.68,-0.72,0.18,P.accent);
+      poly([[-0.95,0.88],[-0.78,-0.72],[0.78,-0.72],[0.95,0.88]],P.main);
+      [[-0.46,-0.28],[0.04,-0.44],[0.5,-0.18],[-0.2,0.32],[0.34,0.42]].forEach(p=>{
+        ell(p[0],p[1]+0.14,0.17,0.3,P.dark); rect(p[0]-0.17,p[1]+0.14,0.34,0.3,P.dark);
+      });
+      rect(-0.95,0.82,1.9,0.09,P.dark);
+    } else if(kind==='qinghai'){ /* 青海湖 */
+      circ(-0.66,-0.7,0.19,P.accent);
+      poly([[-0.98,0.05],[-0.42,-0.55],[0.08,0.05]],P.dark);
+      poly([[0.0,0.05],[0.55,-0.42],[0.98,0.05]],P.main);
+      ell(0,0.48,0.9,0.4,P.accent);
+      ell(-0.25,0.42,0.4,0.12,P.light); ell(0.35,0.62,0.34,0.1,P.light);
+      line([[0.32,-0.12],[0.62,-0.36]],P.dark,0.07); line([[0.48,-0.08],[0.82,-0.18]],P.dark,0.07);
+    } else if(kind==='xixia'){ /* 宁夏西夏陵 */
+      circ(0.68,-0.68,0.2,P.accent);
+      poly([[-0.58,0.82],[-0.36,-0.42],[0,-0.78],[0.36,-0.42],[0.58,0.82]],P.main);
+      poly([[-0.36,-0.42],[0,-0.78],[0.18,-0.1],[-0.05,0.82],[-0.3,0.82]],P.dark);
+      rect(-0.98,0.7,1.96,0.18,P.accent);
+    } else if(kind==='grape'){ /* 新疆天山葡萄 */
+      circ(0.68,-0.7,0.19,P.accent);
+      poly([[-0.98,0.18],[-0.42,-0.68],[0.14,0.18]],P.main);
+      poly([[0.02,0.18],[0.58,-0.48],[0.98,0.18]],P.dark);
+      poly([[-0.42,-0.68],[-0.24,-0.34],[-0.42,-0.24],[-0.58,-0.36]],P.light);
+      [[-0.22,0.38],[0.04,0.38],[-0.09,0.6],[0.17,0.6],[0.04,0.82]].forEach(p=>circ(p[0],p[1],0.15,P.accent));
+      ell(0.34,0.28,0.26,0.12,P.accent,-0.5);
     } else if(kind==='plane'){
       circ(0.55,-0.6,0.2,P.accent);
       poly([[0,-0.9],[0.16,-0.2],[0.92,0.3],[0.92,0.52],[0.16,0.24],[0.16,0.66],[0.44,0.92],[0.44,1.02],[0,0.84],[-0.44,1.02],[-0.44,0.92],[-0.16,0.66],[-0.16,0.24],[-0.92,0.52],[-0.92,0.3],[-0.16,-0.2]],P.main);
@@ -1970,13 +2228,13 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     g.restore();
   }
   const STAMP_ART={
-    '中国':['#F2D492',{main:'#2B2B2B',accent:'#3E7C4F',dark:'#2B2B2B',light:'#FFFDF4'}],
+    '中国':['#F2D492',{main:'#8A6420',accent:'#3E7C4F',dark:'#4A3F28',light:'#FFFDF4'}],
     '香港':['#BFE0E8',{main:'#274690',accent:'#E8871E',dark:'#1D2B45',light:'#FFF3D6'}],
     '澳门':['#F6D9C8',{main:'#A85638',accent:'#D9A441',dark:'#5C3A28',light:'#FFF6E8'}],
     '台湾':['#CDE7D8',{main:'#2E7D6B',accent:'#E8B84B',dark:'#23403A',light:'#FFF6E8'}],
     '日本':['#FBE3D3',{main:'#C0392B',accent:'#E8871E',dark:'#4A2C2A',light:'#FFF6E8'}],
     '韩国':['#D9E2F2',{main:'#B03A2E',accent:'#D9A441',dark:'#2C3E5D',light:'#FFF6E8'}],
-    '泰国':['#F9E3B8',{main:'#7A8B99',accent:'#C0392B',dark:'#3A3A3A',light:'#FFF6E8'}],
+    '泰国':['#F9E3B8',{main:'#D9A441',accent:'#C0392B',dark:'#5C4A28',light:'#FFF6E8'}],
     '新加坡':['#CBE8EF',{main:'#E8E2D4',accent:'#2E86AB',dark:'#23403A',light:'#FFFDF4'}],
     '马来西亚':['#DCE9F7',{main:'#5B84B5',accent:'#E8871E',dark:'#2C3E5D',light:'#FFF3D6'}],
     '印尼':['#F3DCC0',{main:'#D95D39',accent:'#3E7C4F',dark:'#4A3428',light:'#FFF6E8'}],
@@ -1984,9 +2242,14 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     '埃及':['#F7E3B0',{main:'#D9A441',accent:'#E8871E',dark:'#8A6420',light:'#FFF6E8'}],
     '澳洲':['#BFE0E8',{main:'#2E6B8A',accent:'#E8871E',dark:'#23403A',light:'#FFFDF4'}],
     '澳大利亚':['#BFE0E8',{main:'#2E6B8A',accent:'#E8871E',dark:'#23403A',light:'#FFFDF4'}],
-    '新西兰':['#D8EAD9',{main:'#3E7C4F',accent:'#E8B84B',dark:'#2C4A3A',light:'#FFFDF4'}]
+    '新西兰':['#D8EAD9',{main:'#7A5A3A',accent:'#3E7C4F',dark:'#3A2E22',light:'#FFFDF4'}],
+    '法国':['#F6D9E2',{main:'#8A4B7A',accent:'#E8871E',dark:'#3A2C45',light:'#FFF6E8'}],
+    '美国':['#D9E2F2',{main:'#3E7C6B',accent:'#E8871E',dark:'#2C3E5D',light:'#FFF6E8'}],
+    '英国':['#FBE3D3',{main:'#A85638',accent:'#D9A441',dark:'#4A2C2A',light:'#FFF6E8'}],
+    '意大利':['#F3DCC0',{main:'#C96F2E',accent:'#3E7C4F',dark:'#4A3428',light:'#FFF6E8'}],
+    '加拿大':['#FBE0C8',{main:'#C0392B',accent:'#E8871E',dark:'#4A2C2A',light:'#FFF6E8'}]
   };
-  const PROVINCE_LANDMARK_KIND={'云南':'elephant','四川':'panda','陕西':'warrior','北京':'temple','上海':'pearl','广东':'canton','贵州':'village','浙江':'westlake','江苏':'garden','湖南':'peaks','湖北':'craneTower','福建':'tulou','安徽':'pine','山东':'mountain','海南':'coconut','香港':'skyline','澳门':'facade','台湾':'taipei','江西':'mountain','重庆':'mountain','广西':'mountain'};
+  const PROVINCE_LANDMARK_KIND={'北京':'temple','天津':'ferris','河北':'archbridge','山西':'cliffTemple','内蒙古':'yurt','辽宁':'shenyang','吉林':'crater','黑龙江':'icecastle','上海':'pearl','江苏':'garden','浙江':'westlake','安徽':'pine','福建':'tulou','江西':'tengwang','山东':'taishan','河南':'shaolin','湖北':'craneTower','湖南':'juzizhou','广东':'canton','广西':'guilin','海南':'coconut','重庆':'hongya','四川':'panda','贵州':'village','云南':'elephant','西藏':'potala','陕西':'warrior','甘肃':'mogao','青海':'qinghai','宁夏':'xixia','新疆':'grape','香港':'harbour','澳门':'facade','台湾':'taipei'};
   const PROVINCE_ART={
     '云南':['#D8EAD9',{main:'#7A8B99',accent:'#3E7C4F',dark:'#2C4A3A',light:'#FFF6E8'}],
     '四川':['#F2D492',{main:'#2B2B2B',accent:'#3E7C4F',dark:'#2B2B2B',light:'#FFFDF4'}],
@@ -1997,7 +2260,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     '贵州':['#DCE9D8',{main:'#A85638',accent:'#3E7C4F',dark:'#2C4A3A',light:'#FFF6E8'}],
     '浙江':['#CDE7D8',{main:'#2E7D6B',accent:'#5B84B5',dark:'#23403A',light:'#FFF6E8'}],
     '江苏':['#E4E8D8',{main:'#5B7A5E',accent:'#8AA899',dark:'#2C3E33',light:'#FFFDF4'}],
-    '湖南':['#D8E2EA',{main:'#5B84B5',accent:'#3E7C4F',dark:'#2C3E5D',light:'#FFF6E8'}],
+    '湖南':['#FBE8D3',{main:'#8A5A3A',accent:'#3E7C4F',dark:'#2C4A3A',light:'#FFFDF4'}],
     '湖北':['#FBE3D3',{main:'#C96F2E',accent:'#D9A441',dark:'#4A3428',light:'#FFF6E8'}],
     '福建':['#F0DCC0',{main:'#A85638',accent:'#7A4A2E',dark:'#4A2C1E',light:'#FFF6E8'}],
     '安徽':['#DCE9F7',{main:'#5B84B5',accent:'#3E7C4F',dark:'#2C3E5D',light:'#FFFDF4'}],
@@ -2005,7 +2268,23 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     '海南':['#CBE8EF',{main:'#D9A441',accent:'#2E9E6B',dark:'#5C4A28',light:'#FFF6E8'}],
     '香港':['#BFE0E8',{main:'#274690',accent:'#E8871E',dark:'#1D2B45',light:'#FFF3D6'}],
     '澳门':['#F6D9C8',{main:'#A85638',accent:'#D9A441',dark:'#5C3A28',light:'#FFF6E8'}],
-    '台湾':['#CDE7D8',{main:'#2E7D6B',accent:'#E8B84B',dark:'#23403A',light:'#FFF6E8'}]
+    '台湾':['#CDE7D8',{main:'#2E7D6B',accent:'#E8B84B',dark:'#23403A',light:'#FFF6E8'}],
+    '江西':['#FBE3D3',{main:'#B03A2E',accent:'#2E7D6B',dark:'#4A2C2A',light:'#FFF3D6'}],
+    '重庆':['#F6D9C8',{main:'#C0392B',accent:'#E8B84B',dark:'#3A3A44',light:'#FFF6E8'}],
+    '广西':['#CDE7D8',{main:'#2E7D5B',accent:'#7FB069',dark:'#23403A',light:'#FFFDF4'}],
+    '天津':['#DCE9F7',{main:'#2E6B8A',accent:'#E8871E',dark:'#23403A',light:'#FFF6E8'}],
+    '河北':['#E4E8D8',{main:'#7A8B6F',accent:'#C96F2E',dark:'#3A4436',light:'#FFFDF4'}],
+    '山西':['#F0DCC0',{main:'#A85638',accent:'#3E7C4F',dark:'#5C3A28',light:'#FFF6E8'}],
+    '内蒙古':['#D8EAD9',{main:'#C0392B',accent:'#3E7C4F',dark:'#2C4A3A',light:'#FFFDF4'}],
+    '辽宁':['#FBE0C8',{main:'#B03A2E',accent:'#D9A441',dark:'#4A2C2A',light:'#FFF6E8'}],
+    '吉林':['#DCE9F7',{main:'#5B84B5',accent:'#2E86AB',dark:'#2C3E5D',light:'#FFFDF4'}],
+    '黑龙江':['#EAF2F8',{main:'#7FB3D5',accent:'#2E6B8A',dark:'#23403A',light:'#FFFFFF'}],
+    '河南':['#F2E3C8',{main:'#8A6420',accent:'#3E7C4F',dark:'#4A3F28',light:'#FFF6E8'}],
+    '西藏':['#F6D9E2',{main:'#A03A4A',accent:'#D9A441',dark:'#4A2C33',light:'#FFF6E8'}],
+    '甘肃':['#F7E3B0',{main:'#C96F2E',accent:'#A85638',dark:'#5C3A28',light:'#FFF6E8'}],
+    '青海':['#CBE8EF',{main:'#2E6B8A',accent:'#2E86AB',dark:'#23403A',light:'#FFFDF4'}],
+    '宁夏':['#F3DCC0',{main:'#B07A4A',accent:'#D9A441',dark:'#5C4A28',light:'#FFF6E8'}],
+    '新疆':['#E4D8F2',{main:'#5B84B5',accent:'#6C3FA0',dark:'#2C3E5D',light:'#FFF6E8'}]
   };
   const ART_FALLBACK=[['#D9E2F2',{main:'#274690',accent:'#E8871E',dark:'#2C3E5D',light:'#FFF6E8'}],
     ['#F6D9C8',{main:'#C0392B',accent:'#D9A441',dark:'#5C3A28',light:'#FFF6E8'}],

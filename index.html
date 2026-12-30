@@ -224,6 +224,16 @@
   .pin-cn{background:var(--cn);} .pin-gr{background:var(--gr);} .pin-jk{background:var(--jk);}
   .pin-sea{background:var(--sea);} .pin-oc{background:var(--oc);} .pin-eg{background:var(--eg);}
 
+  /* ---- 编辑器搜索定位标记：大号脉冲圈 + 定位针 ---- */
+  .pick-marker{position:relative;width:120px;height:120px;pointer-events:none;}
+  .pick-pulse{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:4px solid #E03E2D;background:rgba(224,62,45,.22);box-sizing:border-box;animation:pick-pulse 1.6s ease-out infinite;}
+  .pick-pulse-delay{animation-delay:.8s;}
+  .pick-dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#E03E2D;border:3px solid #fff;box-shadow:0 2px 8px rgba(35,32,28,.4);box-sizing:border-box;z-index:2;}
+  .pick-pin{position:absolute;left:50%;bottom:58px;width:46px;height:58px;margin-left:-23px;z-index:3;filter:drop-shadow(0 6px 10px rgba(35,32,28,.45));animation:pick-bounce 1.2s ease-in-out infinite;}
+  @keyframes pick-pulse{0%{transform:scale(.7);opacity:.95;}70%{opacity:.35;}100%{transform:scale(4.6);opacity:0;}}
+  @keyframes pick-bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  @media (prefers-reduced-motion:reduce){.pick-pulse,.pick-pin{animation:none;}.pick-pulse{transform:scale(2.6);opacity:.5;}}
+
   /* ---- 国家聚合徽标 ---- */
   .cluster-wrap{width:80px;display:flex;flex-direction:column;align-items:center;cursor:pointer;}
   .cluster-badge{
@@ -448,6 +458,7 @@ function setUILang(v){
   if(typeof updateZoomLayer==='function') updateZoomLayer();
   const edList=document.getElementById('editor-list');
   if(edList&&window.__renderEditorList) window.__renderEditorList();
+  if(window.__refreshCountryInputs) window.__refreshCountryInputs();
 }
 document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setUILang(b.dataset.lang)));
 applyStaticLang();
@@ -2525,29 +2536,73 @@ window.downloadTravelHtml=downloadTravelHtml;
   let editing=false, picked=null, pickedFor='', pickMarker=null, editIndex=-1;
   
   const GROUP_BY_ISO={CHN:'cn',HKG:'gr',MAC:'gr',TWN:'gr',JPN:'jk',KOR:'jk',THA:'sea',SGP:'sea',MYS:'sea',VNM:'sea',IDN:'sea',PHL:'sea',KHM:'sea',LAO:'sea',MMR:'sea',BRN:'sea',AUS:'oc',NZL:'oc',FJI:'oc',EGY:'eg',MAR:'eg',KEN:'eg',ZAF:'eg',TZA:'eg',ETH:'eg',NGA:'eg',GHA:'eg',DZA:'eg',TUN:'eg',LBY:'eg',SDN:'eg',AGO:'eg',MOZ:'eg',MDG:'eg',UGA:'eg',RWA:'eg',BWA:'eg',NAM:'eg',ZMB:'eg',ZWE:'eg',SEN:'eg',CIV:'eg',CMR:'eg'};
-  // 国家下拉
+  // 国家下拉：显示随界面语言（EN 英文 / 简体 / 繁体），内部统一存中文名；搜索中/英/繁/ISO 均可
   const sel=$('ed-country');
-  const feats=WORLD_GEOJSON.features.map(f=>({iso:f.id,name:CN_NAME[f.id]||f.properties.name})).sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+  const EN_NAME_FIX={USA:'United States',MAC:'Macau',MHL:'Marshall Islands',MNP:'Northern Mariana Islands',VIR:'U.S. Virgin Islands',SGS:'South Georgia and the South Sandwich Islands',IOT:'British Indian Ocean Territory',PCN:'Pitcairn Islands',FLK:'Falkland Islands',VGB:'British Virgin Islands',TCA:'Turks and Caicos Islands',SSD:'South Sudan',SLB:'Solomon Islands',VCT:'Saint Vincent and the Grenadines',COK:'Cook Islands',ESH:'Western Sahara',SPM:'Saint Pierre and Miquelon',WLF:'Wallis and Futuna',MAF:'Saint Martin',BLM:'Saint Barthélemy',PYF:'French Polynesia',ATF:'French Southern and Antarctic Lands',DOM:'Dominican Republic',FRO:'Faroe Islands',CYN:'Northern Cyprus',COD:'DR Congo',CAF:'Central African Republic',BIH:'Bosnia and Herzegovina',ATC:'Ashmore and Cartier Islands',HMD:'Heard Island and McDonald Islands',ATG:'Antigua and Barbuda',GNQ:'Equatorial Guinea'};
+  const feats=WORLD_GEOJSON.features.map(f=>{
+    const name=CN_NAME[f.id]||f.properties.name;
+    const en=EN_NAME_FIX[f.id]||COUNTRY_EN_UI[name]||f.properties.name;
+    return {iso:f.id,name,en,tw:toTW(name)};
+  });
+  const countryFeatLabel=f=>UI_LANG==='en'?f.en:(UI_LANG==='tw'?f.tw:f.name);
+  const featByAnyName=v=>{
+    const q=String(v||'').trim().toLowerCase();
+    if(!q)return null;
+    return feats.find(f=>[f.name,f.tw,f.en,f.iso,COUNTRY_EN_UI[f.name]||''].some(x=>x.toLowerCase()===q))||null;
+  };
+  function setCountryInput(input,value){
+    const f=featByAnyName(value);
+    if(f){input.value=countryFeatLabel(f);input.dataset.country=f.name;}
+    else{input.value=value||'';delete input.dataset.country;}
+  }
+  function getCountryInput(input){
+    const f=featByAnyName(input.value);
+    if(f)return f.name;
+    const saved=input.dataset.country;
+    if(saved){const sf=feats.find(x=>x.name===saved);if(sf&&input.value.trim()===countryFeatLabel(sf))return sf.name;}
+    return input.value.trim();
+  }
+  function refreshCountryInputs(){
+    [sel,$('ed-home-country')].forEach(input=>{
+      const canonical=getCountryInput(input);
+      if(featByAnyName(canonical))setCountryInput(input,canonical);
+    });
+  }
+  window.__refreshCountryInputs=refreshCountryInputs;
   function attachCombo(input){
     const box=input.parentElement.querySelector('.suggestions');
     function show(){
-      const q=input.value.trim();
-      const list=feats.filter(f=>!q||f.name.includes(q)).slice(0,8);
-      box.innerHTML=list.map(f=>`<div>${f.name}</div>`).join('');
+      const q=input.value.trim().toLowerCase();
+      const locale=UI_LANG==='en'?'en':'zh';
+      const matches=feats.filter(f=>!q||[f.name,f.tw,f.en,f.iso,COUNTRY_EN_UI[f.name]||''].some(x=>x.toLowerCase().includes(q)));
+      matches.sort((a,b)=>{
+        if(q){
+          const rank=f=>countryFeatLabel(f).toLowerCase().startsWith(q)?0:([f.name,f.tw,f.en].some(x=>x.toLowerCase().startsWith(q))?1:2);
+          const d=rank(a)-rank(b);if(d)return d;
+        }
+        return UI_LANG==='en'?a.en.localeCompare(b.en,locale):a.name.localeCompare(b.name,locale);
+      });
+      const list=matches.slice(0,8);
+      box.innerHTML=list.map(f=>`<div data-iso="${f.iso}">${countryFeatLabel(f)}</div>`).join('');
       box.style.display=list.length?'block':'none';
-      box.querySelectorAll('div').forEach(d=>d.addEventListener('mousedown',e=>{e.preventDefault();input.value=d.textContent;box.style.display='none';}));
+      box.querySelectorAll('div').forEach(d=>d.addEventListener('mousedown',e=>{
+        e.preventDefault();
+        const f=feats.find(x=>x.iso===d.dataset.iso);
+        if(f)setCountryInput(input,f.name);
+        box.style.display='none';
+      }));
     }
     input.addEventListener('input',show);
     input.addEventListener('focus',show);
     input.addEventListener('blur',()=>setTimeout(()=>box.style.display='none',150));
   }
   attachCombo(sel); attachCombo($('ed-home-country'));
-  sel.value='中国';
-  const isoByName=n=>{const f=feats.find(x=>x.name===n);return f?f.iso:null;};
+  setCountryInput(sel,'中国');
+  const isoByName=n=>{const f=featByAnyName(n);return f?f.iso:null;};
   const nameByIso=iso=>{const f=feats.find(x=>x.iso===iso);return f?f.name:'';};
   $('ed-year').value=new Date().getFullYear();
   $('ed-title').value=MAP_TITLE;
-  if(HOME){$('ed-home').value=HOME.name;$('ed-home-country').value=HOME.country;}
+  if(HOME){$('ed-home').value=HOME.name;setCountryInput($('ed-home-country'),HOME.country);}
 
   function msg(t){$('ed-msg').textContent=trMsg(t);}
   function saveLocal(){
@@ -2557,7 +2612,7 @@ window.downloadTravelHtml=downloadTravelHtml;
     if(!data||!Array.isArray(data.trips))return false;
     TRIPS=data.trips; MAP_TITLE=data.title||DEFAULT_TITLE; if('home' in data)HOME=data.home;
     $('ed-title').value=MAP_TITLE;
-    if(HOME){$('ed-home').value=HOME.name||'';$('ed-home-country').value=HOME.country||'';}
+    if(HOME){$('ed-home').value=HOME.name||'';setCountryInput($('ed-home-country'),HOME.country||'');}
     renderAll(); renderEditorList(); saveLocal();
     if(announce)msg(announce);
     return true;
@@ -2587,10 +2642,13 @@ window.downloadTravelHtml=downloadTravelHtml;
   });
   $('ed-title').addEventListener('input',e=>{MAP_TITLE=e.target.value||DEFAULT_TITLE;renderStats();saveLocal();});
 
+  function makePickMarker(lat,lng){
+    return L.marker([lat,lng],{interactive:false,zIndexOffset:2000,icon:L.divIcon({className:'',iconSize:[120,120],iconAnchor:[60,60],html:'<div class="pick-marker"><span class="pick-pulse"></span><span class="pick-pulse pick-pulse-delay"></span><span class="pick-dot"></span><svg class="pick-pin" viewBox="0 0 46 58" aria-hidden="true"><path d="M23 56C23 56 3 35.5 3 20.5C3 9.8 11.9 2 23 2C34.1 2 43 9.8 43 20.5C43 35.5 23 56 23 56Z" fill="#E03E2D" stroke="#fff" stroke-width="3"/><circle cx="23" cy="20" r="8" fill="#fff"/></svg></div>'})}).addTo(map);
+  }
   function setPicked(lat,lng,fly){
     picked={lat:+lat.toFixed(5),lng:+lng.toFixed(5)};
     if(pickMarker)map.removeLayer(pickMarker);
-    pickMarker=L.circleMarker([lat,lng],{radius:9,color:'#BC7557',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(map);
+    pickMarker=makePickMarker(lat,lng);
     if(fly)map.flyTo([lat,lng],Math.max(map.getZoom(),6),{duration:0.7});
   }
   function detectProvince(lat,lng){
@@ -2606,28 +2664,30 @@ window.downloadTravelHtml=downloadTravelHtml;
     if(!q){msg('先填城市，再搜索定位。');return;}
     msg('正在搜索定位…');
     try{
-      const countryQ=sel.value.trim();
+      const countryCanonical=getCountryInput(sel);
+      const countryFeat=featByAnyName(countryCanonical);
+      const countryQ=countryFeat?countryFeat.en:countryCanonical;
       const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(countryQ?q+' '+countryQ:q));
       const arr=await r.json();
       if(!arr.length){msg('没搜到这个地点，换个写法试试，例如加上国家名：京都 日本。');return;}
       const la=parseFloat(arr[0].lat),lo=parseFloat(arr[0].lon);
       setPicked(la,lo,true);
       $('ed-region').value='';
-      if(sel.value.trim()==='中国'&&['香港','澳门','台湾'].includes(q)){sel.value=q;}
-      else if(sel.value.trim()==='中国'){
+      if(countryCanonical==='中国'&&['香港','澳门','台湾'].includes(q)){setCountryInput(sel,q);}
+      else if(countryCanonical==='中国'){
         const prov=detectProvince(la,lo);
-        if(prov&&['香港','澳门','台湾'].includes(prov))sel.value=prov;
+        if(prov&&['香港','澳门','台湾'].includes(prov))setCountryInput(sel,prov);
         else if(prov)$('ed-region').value=prov;
       }
-      pickedFor=sel.value.trim()+'|'+q;
+      pickedFor=getCountryInput(sel)+'|'+q;
       msg('已定位，确认国家和年份后点「添加这个地点」。');
     }catch(e){msg('定位服务连不上（国内可能受限），稍后再试，或换个网络。');}
   });
 
   $('ed-home-set').addEventListener('click',async()=>{
-    let name=$('ed-home').value.trim(), country=$('ed-home-country').value.trim()||'中国';
+    let name=$('ed-home').value.trim(), country=getCountryInput($('ed-home-country'))||'中国';
     if(!name){msg('先填你家的城市。');return;}
-    if(country==='中国'&&['香港','澳门','台湾'].includes(name)){country=name;$('ed-home-country').value=country;}
+    if(country==='中国'&&['香港','澳门','台湾'].includes(name)){country=name;setCountryInput($('ed-home-country'),country);}
     const homeIso=isoByName(country);
     if(!homeIso){msg('家的国家没选对：在国家框里输入并从下拉列表里选一个。');return;}
     msg('正在搜索定位…');
@@ -2638,6 +2698,7 @@ window.downloadTravelHtml=downloadTravelHtml;
       const hLat=parseFloat(arr[0].lat),hLng=parseFloat(arr[0].lon);
       HOME={name,country,iso:homeIso,region:country==='中国'?(detectProvince(hLat,hLng)||''):'' ,lat:+hLat.toFixed(5),lng:+hLng.toFixed(5)};
       renderAll();saveLocal();
+      const homePick=makePickMarker(HOME.lat,HOME.lng); setTimeout(()=>map.removeLayer(homePick),6000);
       map.flyTo([HOME.lat,HOME.lng],6,{duration:0.7});
       msg('已把「'+name+'」设为你的家。');
     }catch(e){msg('定位服务连不上（国内可能受限），稍后再试。');}
@@ -2646,9 +2707,9 @@ window.downloadTravelHtml=downloadTravelHtml;
     const name=$('ed-name').value.trim();
     const year=parseInt($('ed-year').value,10);
     if(!name){msg('请填写城市。');return;}
-    if(!picked||pickedFor!==sel.value.trim()+'|'+name){msg('请先点「搜索定位」获取这个城市的坐标。');return;}
+    if(!picked||pickedFor!==getCountryInput(sel)+'|'+name){msg('请先点「搜索定位」获取这个城市的坐标。');return;}
     if(!year){msg('请填写年份。');return;}
-    const country=sel.value.trim();
+    const country=getCountryInput(sel);
     const iso=isoByName(country);
     if(!iso){msg('国家没选对：在国家框里输入并从下拉列表里选一个。');return;}
     const trip={y:year,country,iso,region:$('ed-region').value.trim(),name,lat:picked.lat,lng:picked.lng,g:GROUP_BY_ISO[iso]||'world'};
@@ -2673,8 +2734,8 @@ window.downloadTravelHtml=downloadTravelHtml;
         }
         const t=TRIPS[i];editIndex=i;
         $('ed-name').value=t.name;$('ed-region').value=t.region||'';$('ed-year').value=t.y;
-        sel.value=t.country||nameByIso(t.iso)||'中国';
-        setPicked(t.lat,t.lng,true);pickedFor=sel.value.trim()+'|'+t.name;
+        setCountryInput(sel,t.country||nameByIso(t.iso)||'中国');
+        setPicked(t.lat,t.lng,true);pickedFor=getCountryInput(sel)+'|'+t.name;
         $('ed-add').textContent=tr('保存修改','Save changes');
         msg(`正在修改「${t.name}」，改完点「保存修改」。`);
       });

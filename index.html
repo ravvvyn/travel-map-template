@@ -112,6 +112,9 @@
   }
 
   .toolbar{margin-left:auto;display:flex;align-items:center;}
+  #lang-switch{display:flex;gap:2px;margin-left:12px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--bg-elev);}
+  .lang-btn{border:none;background:transparent;padding:5px 10px;border-radius:999px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--text-soft);white-space:nowrap;}
+  .lang-btn.active{background:var(--accent);color:#fff;font-weight:700;}
   #search-box{
     display:flex;align-items:center;
     min-width:240px;
@@ -257,10 +260,12 @@
     .toolbar{margin-left:0;margin-top:3px;width:100%;display:flex;flex-wrap:wrap;gap:8px;}
     #share-btn{order:1;flex:0 1 auto;margin-left:0;min-height:40px;padding:8px 11px;font-size:13px;font-weight:700;background:var(--accent);color:#fff;}
     #edit-btn{order:2;flex:0 1 auto;margin-left:0;min-height:40px;padding:8px 10px;font-size:12.5px;background:#fff;color:var(--accent);}
-    #search-toggle{order:3;flex:0 0 42px;margin-left:auto;width:42px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg-elev);color:var(--text-soft);cursor:pointer;}
+    #lang-switch{order:3;margin-left:auto;}
+    .lang-btn{padding:7px 9px;font-size:12px;min-height:36px;}
+    #search-toggle{order:4;flex:0 0 42px;margin-left:auto;width:42px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg-elev);color:var(--text-soft);cursor:pointer;}
     #search-toggle svg{width:18px;height:18px;}
     #search-toggle.open{border-color:var(--accent);color:var(--accent);background:#fff;}
-    #search-box{order:4;flex:1 1 100%;display:none;min-width:0;min-height:44px;}
+    #search-box{order:5;flex:1 1 100%;display:none;min-width:0;min-height:44px;}
     #search-box.open{display:flex;}
     #search-box input{font-size:16px;padding:10px 6px 10px 16px;min-width:0;}
     #search-clear{padding:10px 14px;font-size:11px;white-space:nowrap;}
@@ -298,11 +303,12 @@
     <div class="stats" id="stats"></div>
     <div class="toolbar">
       <div id="search-box">
-        <input id="search" type="text" placeholder="搜索地名 · 省份 · 国家…">
-        <span id="search-clear">清除 ✕</span>
+        <input id="search" type="text" placeholder="搜索地名 · 省份 · 国家…" data-ph-zh="搜索地名 · 省份 · 国家…" data-ph-en="Search places · provinces · countries…">
+        <span id="search-clear" data-zh="清除 ✕" data-en="Clear ✕">清除 ✕</span>
       </div>
-      <button id="share-btn" type="button">⤓ 导出分享图</button>
+      <button id="share-btn" type="button" data-zh="⤓ 导出分享图" data-en="⤓ Export image">⤓ 导出分享图</button>
       <button id="edit-btn" type="button">✎ 做我的地图</button>
+      <div id="lang-switch" role="group" aria-label="Language"><button class="lang-btn" type="button" data-lang="en">EN</button><button class="lang-btn" type="button" data-lang="zh">简</button><button class="lang-btn" type="button" data-lang="tw">繁</button></div>
       <button id="search-toggle" type="button" aria-label="搜索地点" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg></button>
     </div>
   </header>
@@ -312,29 +318,31 @@
       <div id="timeline"></div>
       <div id="sidebar-list"></div>
       <div id="editor">
-        <h2>做我的地图</h2>
-        <p class="hint">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「下载 index.html」，把下载的文件拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。</p>
-        <label>地图标题</label>
-        <input type="text" id="ed-title" placeholder="例如：小明的 Travel Log">
-        <label>我的家</label>
+        <h2 data-zh="做我的地图" data-en="Make my map">做我的地图</h2>
+        <p class="hint" data-zh="填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「下载 index.html」，把下载的文件拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。" data-en="Add places you have visited and the map updates live. Changes are saved in this browser. When done, download index.html and upload it to your GitHub repo to publish.">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「下载 index.html」，把下载的文件拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。</p>
+        <label data-zh="地图标题" data-en="Map title">地图标题</label>
+        <input type="text" id="ed-title" placeholder="例如：小明的 Travel Log" data-ph-zh="例如：小明的 Travel Log" data-ph-en="e.g. My Travel Log">
+        <label data-zh="我的家" data-en="Home">我的家</label>
         <div class="row2">
-          <div class="combo"><input type="text" id="ed-home-country" placeholder="国家，例如：中国" autocomplete="off"><div class="suggestions"></div></div>
-          <input type="text" id="ed-home" placeholder="城市，例如：上海">
+          <div class="combo"><input type="text" id="ed-home-country" placeholder="国家，例如：中国" data-ph-zh="国家，例如：中国" data-ph-en="Country, e.g. China" autocomplete="off"><div class="suggestions"></div></div>
+          <input type="text" id="ed-home" placeholder="城市，例如：上海" data-ph-zh="城市，例如：上海" data-ph-en="City, e.g. Shanghai">
         </div>
-        <button class="btn" id="ed-home-set" type="button">搜索并设置我的家</button>
-        <label>国家</label>
-        <div class="combo"><input type="text" id="ed-country" placeholder="输入国家名搜索，例如：中国" autocomplete="off"><div class="suggestions"></div></div>
-        <label>城市</label>
-        <div class="row2"><input type="text" id="ed-name" placeholder="例如：京都"><button class="btn" id="ed-geocode" type="button" style="margin-top:0;flex:0 0 92px;">搜索定位</button></div>
+        <button class="btn" id="ed-home-set" type="button" data-zh="搜索并设置我的家" data-en="Search and set home">搜索并设置我的家</button>
+        <label data-zh="国家" data-en="Country">国家</label>
+        <div class="combo"><input type="text" id="ed-country" placeholder="输入国家名搜索，例如：中国" data-ph-zh="输入国家名搜索，例如：中国" data-ph-en="Search country, e.g. China" autocomplete="off"><div class="suggestions"></div></div>
+        <label data-zh="城市" data-en="City">城市</label>
+        <div class="row2"><input type="text" id="ed-name" placeholder="例如：京都" data-ph-zh="例如：京都" data-ph-en="e.g. Kyoto"><button class="btn" id="ed-geocode" type="button" style="margin-top:0;flex:0 0 92px;" data-zh="搜索定位" data-en="Search">搜索定位</button></div>
         <div class="row2">
-          <div><label>省份（自动识别）</label><input type="text" id="ed-region" placeholder="搜索定位后自动填"></div>
-          <div><label>年份</label><input type="number" id="ed-year" min="1900" max="2100"></div>
+          <div><label data-zh="省份（自动识别）" data-en="Province (auto)">省份（自动识别）</label><input type="text" id="ed-region" placeholder="搜索定位后自动填" data-ph-zh="搜索定位后自动填" data-ph-en="Filled after search"></div>
+          <div><label data-zh="年份" data-en="Year">年份</label><input type="number" id="ed-year" min="1900" max="2100"></div>
         </div>
         <button class="btn primary" id="ed-add" type="button">添加这个地点</button>
-        <button class="btn" id="ed-blank" type="button">从空白开始（清空全部）</button>
-        <button class="btn primary" id="ed-download" type="button">⤓ 下载 index.html（发布到 GitHub 用）</button>
-        <p class="hint">发布方法：打开你的 GitHub 仓库 → Add file → Upload files → 拖入刚下载的 index.html 覆盖同名文件 → 提交，等约 1 分钟刷新即可。</p>
-        <button class="btn" id="ed-copy" type="button">复制数据代码（备选：手动粘贴发布）</button>
+        <button class="btn" id="ed-blank" type="button" data-zh="从空白开始（清空全部）" data-en="Start blank (clear all)">从空白开始（清空全部）</button>
+        <button class="btn" id="ed-text-export" type="button" data-zh="导出文字记录（全部年份）" data-en="Export text records (all years)">导出文字记录（全部年份）</button>
+        <p class="hint" data-zh="留一份记录：纯文本，可粘贴到备忘录。" data-en="Keep a copy: plain text for your notes.">留一份记录：纯文本，可粘贴到备忘录。</p>
+        <button class="btn primary" id="ed-download" type="button" data-zh="⤓ HTML 导出：下载 index.html（发布到 GitHub 用）" data-en="⤓ Export HTML: download index.html">⤓ HTML 导出：下载 index.html（发布到 GitHub 用）</button>
+        <p class="hint" data-zh="发布方法：打开你的 GitHub 仓库 → Add file → Upload files → 拖入刚下载的 index.html 覆盖同名文件 → 提交，等约 1 分钟刷新即可。" data-en="To publish: open your GitHub repo → Add file → Upload files → drop in index.html → commit, then refresh in about a minute.">发布方法：打开你的 GitHub 仓库 → Add file → Upload files → 拖入刚下载的 index.html 覆盖同名文件 → 提交，等约 1 分钟刷新即可。</p>
+        <button class="btn" id="ed-copy" type="button" data-zh="复制数据代码（备选：手动粘贴发布）" data-en="Copy data code (backup)">复制数据代码（备选：手动粘贴发布）</button>
         <p class="msg" id="ed-msg"></p>
         <div id="editor-list"></div>
       </div>
@@ -358,6 +366,82 @@ let TRIPS = [{"y": 2025, "country": "日本", "iso": "JPN", "region": "关西", 
 const GROUP_LABEL = {cn:'中国内地', gr:'港澳台', jk:'日韩', sea:'东南亚', oc:'大洋洲', eg:'非洲', world:'世界'};
 let HOME = null;
 let MAP_TITLE = "My Travel Log";
+
+/* ============ 三语：EN / 简体 / 繁体（标题 Travel Log 不变） ============ */
+const S2T_PHRASES={"导出": "匯出", "复制": "複製", "覆盖": "覆蓋", "发布": "發布", "上传": "上傳", "下载": "下載", "备忘录": "備忘錄", "记录": "記錄", "选择": "選擇", "语言": "語言", "简体": "簡體", "繁体": "繁體", "国际": "國際", "国内": "國內", "软件": "軟體", "网络": "網絡", "头发": "頭髮", "干杯": "乾杯", "台湾": "臺灣", "台北": "臺北", "台中": "臺中", "台南": "臺南", "台东": "臺東", "平台": "平台", "里面": "裡面", "这里": "這裡", "那里": "那裡", "哪里": "哪裡", "后面": "後面", "前面": "前面", "上面": "上面", "下面": "下面", "外面": "外面", "恢复": "恢復", "复杂": "複雜", "重复": "重複", "云朵": "雲朵", "多云": "多雲", "干燥": "乾燥", "干净": "乾淨", "干部": "幹部", "面条": "麵條", "见面": "見面", "方面": "方面", "钟表": "鐘錶", "时钟": "時鐘", "分钟": "分鐘", "放松": "放鬆", "松树": "松樹", "剩余": "剩餘", "多余": "多餘", "系统": "系統", "关系": "關係", "联系": "聯繫", "没关系": "沒關係", "只想": "只想", "留一份": "留一份", "皇后": "皇后", "凯里": "凱里", "同里": "同里", "香格里拉": "香格里拉", "里斯本": "里斯本", "面馆": "麵館", "拉面": "拉麵", "表面": "表面", "正面": "正面", "反面": "反面", "对面": "對面", "地面": "地面", "海面": "海面", "湖面": "湖面", "江面": "江面", "干活": "幹活", "出发": "出發", "发现": "發現", "发展": "發展", "发生": "發生", "江苏": "江蘇", "苏州": "蘇州"};
+const S2T_MAP={"与": "與", "东": "東", "个": "個", "临": "臨", "丽": "麗", "乌": "烏", "乡": "鄉", "买": "買", "云": "雲", "伦": "倫", "优": "優", "会": "會", "传": "傳", "侧": "側", "县": "縣", "发": "發", "台": "臺", "号": "號", "园": "園", "国": "國", "图": "圖", "圆": "圓", "圣": "聖", "坛": "壇", "坝": "壩", "垦": "墾", "壮": "壯", "复": "復", "头": "頭", "尔": "爾", "岛": "島", "干": "幹", "庆": "慶", "库": "庫", "应": "應", "开": "開", "弃": "棄", "张": "張", "录": "錄", "护": "護", "报": "報", "择": "擇", "换": "換", "据": "據", "数": "數", "无": "無", "时": "時", "显": "顯", "暂": "暫", "机": "機", "条": "條", "来": "來", "极": "極", "标": "標", "栏": "欄", "样": "樣", "椭": "橢", "楼": "樓", "槟": "檳", "汉": "漢", "汤": "湯", "没": "沒", "泽": "澤", "济": "濟", "浏": "瀏", "浔": "潯", "渐": "漸", "湾": "灣", "滚": "滾", "滤": "濾", "点": "點", "爱": "愛", "状": "狀", "环": "環", "盖": "蓋", "码": "碼", "确": "確", "禅": "禪", "离": "離", "种": "種", "笔": "筆", "筛": "篩", "签": "簽", "简": "簡", "红": "紅", "约": "約", "级": "級", "纯": "純", "纳": "納", "纸": "紙", "纹": "紋", "纽": "紐", "线": "線", "组": "組", "细": "細", "绍": "紹", "结": "結", "绘": "繪", "给": "給", "络": "絡", "统": "統", "继": "繼", "绪": "緒", "续": "續", "维": "維", "绿": "綠", "缅": "緬", "缓": "緩", "编": "編", "缘": "緣", "缩": "縮", "网": "網", "罗": "羅", "联": "聯", "肃": "肅", "脱": "脫", "腊": "臘", "范": "範", "荧": "熒", "莱": "萊", "获": "獲", "萨": "薩", "蓝": "藍", "虚": "虛", "蛮": "蠻", "览": "覽", "计": "計", "认": "認", "让": "讓", "记": "記", "许": "許", "设": "設", "访": "訪", "识": "識", "译": "譯", "试": "試", "该": "該", "详": "詳", "语": "語", "请": "請", "诸": "諸", "诺": "諾", "读": "讀", "调": "調", "贝": "貝", "败": "敗", "贴": "貼", "贵": "貴", "赖": "賴", "赞": "贊", "轮": "輪", "轴": "軸", "载": "載", "辑": "輯", "输": "輸", "边": "邊", "辽": "遼", "达": "達", "迁": "遷", "过": "過", "迈": "邁", "这": "這", "进": "進", "远": "遠", "连": "連", "迹": "跡", "选": "選", "逻": "邏", "邮": "郵", "钉": "釘", "钟": "鐘", "铅": "鉛", "链": "鏈", "锚": "錨", "锡": "錫", "镇": "鎮", "长": "長", "门": "門", "闭": "閉", "间": "間", "队": "隊", "阳": "陽", "际": "際", "陆": "陸", "陕": "陝", "随": "隨", "隐": "隱", "韦": "韋", "韩": "韓", "页": "頁", "顶": "頂", "顺": "順", "顿": "頓", "预": "預", "领": "領", "题": "題", "风": "風", "马": "馬", "驳": "駁", "鲁": "魯", "鲜": "鮮", "鹤": "鶴", "麦": "麥", "黄": "黃", "齐": "齊", "齿": "齒", "龙": "龍", "从": "從", "仓": "倉", "体": "體", "兰": "蘭", "关": "關", "兴": "興", "兹": "茲", "内": "內", "冈": "岡", "写": "寫", "几": "幾", "凯": "凱", "则": "則", "刚": "剛", "删": "刪", "别": "別", "务": "務", "动": "動", "劳": "勞", "区": "區", "单": "單", "卢": "盧", "卧": "臥", "厦": "廈", "变": "變", "叙": "敘", "响": "響", "块": "塊", "宁": "寧", "实": "實", "宾": "賓", "对": "對", "导": "導", "属": "屬", "岗": "崗", "岘": "峴", "并": "並", "广": "廣", "态": "態", "旧": "舊", "奥": "奧", "户": "戶", "扬": "揚", "挝": "撾", "术": "術", "检": "檢", "验": "驗", "乐": "樂", "欢": "歡", "谢": "謝", "问": "問", "现": "現", "还": "還", "错": "錯", "误": "誤", "储": "儲", "备": "備", "杂": "雜", "么": "麼", "为": "為", "们": "們", "听": "聽", "见": "見", "觉": "覺", "说": "說", "话": "話", "愿": "願", "带": "帶", "帮": "幫", "办": "辦", "势": "勢", "医": "醫", "华": "華", "协": "協", "卖": "賣", "乱": "亂", "争": "爭", "于": "於", "亏": "虧", "亚": "亞", "产": "產", "亲": "親", "亿": "億", "仅": "僅", "仪": "儀", "价": "價", "众": "眾", "伙": "夥", "伞": "傘", "伟": "偉", "伤": "傷", "伪": "偽", "余": "餘", "佣": "傭", "侠": "俠", "侣": "侶", "侥": "僥", "侦": "偵", "侨": "僑", "俭": "儉", "债": "債", "倾": "傾", "偿": "償", "儿": "兒", "兑": "兌", "党": "黨", "养": "養", "兽": "獸", "册": "冊", "军": "軍", "农": "農", "冯": "馮", "冲": "沖", "决": "決", "况": "況", "冻": "凍", "净": "淨", "减": "減", "凑": "湊", "凤": "鳳", "凭": "憑", "击": "擊", "凿": "鑿", "刘": "劉", "创": "創", "划": "劃", "围": "圍", "横": "橫", "忆": "憶", "档": "檔", "卫": "衛", "厂": "廠", "历": "歷", "厉": "厲", "压": "壓", "厌": "厭", "厕": "廁", "厨": "廚", "参": "參", "双": "雙", "叠": "疊", "叹": "嘆", "吓": "嚇", "吗": "嗎", "启": "啟", "吴": "吳", "呐": "吶", "员": "員", "呛": "嗆", "呜": "嗚", "咏": "詠", "咙": "嚨", "咸": "鹹", "哑": "啞", "哒": "噠", "哓": "嘵", "哔": "嗶", "哕": "噦", "哗": "嘩", "哙": "噲", "哜": "嘰", "哝": "噥", "哟": "喲", "唛": "嘜", "唠": "嘮", "唡": "啢", "唢": "嗩", "唤": "喚", "啧": "嘖", "啬": "嗇", "啭": "囀", "啮": "齧", "啰": "囉", "啸": "嘯", "喷": "噴", "喽": "嘍", "嗫": "囁", "嗳": "噯", "嘘": "噓", "嘤": "嚶", "嘱": "囑", "噜": "嚕", "嚣": "囂", "团": "團", "囵": "圇", "圹": "壙", "场": "場", "坏": "壞", "坚": "堅", "坜": "壢", "坞": "塢", "坟": "墳", "坠": "墜", "垄": "壟", "垅": "壠", "垆": "壚", "垒": "壘", "垩": "堊", "垫": "墊", "垭": "埡", "垱": "壋", "垲": "塏", "埙": "塤", "埚": "堝", "堑": "塹", "堕": "墮", "墙": "牆", "壳": "殼", "处": "處", "够": "夠", "夸": "誇", "夹": "夾", "夺": "奪", "奁": "奩", "奂": "奐", "奋": "奮", "奖": "獎", "妆": "妝", "妇": "婦", "妈": "媽", "妩": "嫵", "妪": "嫗", "妫": "嬀", "姗": "姍", "娄": "婁", "娅": "婭", "娆": "嬈", "娇": "嬌", "娈": "孌", "娱": "娛", "娲": "媧", "娴": "嫻", "婳": "嫿", "婴": "嬰", "婵": "嬋", "婶": "嬸", "媪": "媼", "嫒": "嬡", "嫔": "嬪", "嫱": "嬙", "孙": "孫", "学": "學", "孪": "孿", "宝": "寶", "宠": "寵", "审": "審", "宪": "憲", "宽": "寬", "寛": "寬", "寜": "寧", "寝": "寢", "寻": "尋", "寿": "壽", "将": "將", "尘": "塵", "尙": "尚", "尝": "嘗", "尧": "堯", "尭": "堯", "尴": "尷", "尽": "盡", "层": "層", "届": "屆", "屡": "屢", "屿": "嶼", "岁": "歲", "岂": "豈", "岖": "嶇", "岙": "嶴", "岚": "嵐", "岭": "嶺", "岽": "崬", "岿": "巋", "峄": "嶧", "峡": "峽", "峣": "嶢", "峤": "嶠", "峥": "崢", "峦": "巒", "峯": "峰", "崂": "嶗", "崃": "崍", "崭": "嶄", "嵘": "嶸", "嵝": "嶁", "巅": "巔", "巩": "鞏", "巯": "巰", "巺": "巽", "帅": "帥", "师": "師", "帏": "幃", "帐": "帳", "帘": "簾", "帜": "幟", "帱": "幬", "帻": "幘", "帼": "幗", "幂": "冪", "幷": "並", "庄": "莊", "庐": "廬", "庑": "廡", "庙": "廟", "庞": "龐", "废": "廢", "廪": "廩", "异": "異", "弥": "彌", "弯": "彎", "弹": "彈", "归": "歸", "当": "當", "彦": "彥", "彻": "徹", "径": "徑", "徕": "徠", "忏": "懺", "忧": "憂", "忾": "愾", "怀": "懷", "怂": "慫", "怃": "憮", "怄": "慪", "怅": "悵", "怆": "愴", "怜": "憐", "总": "總", "怼": "懟", "怿": "懌", "恋": "戀", "恳": "懇", "恶": "惡", "恸": "慟", "恹": "懨", "恺": "愷", "恻": "惻", "恼": "惱", "恽": "惲", "悦": "悅", "悫": "慤", "悬": "懸", "悭": "慳", "悯": "憫", "惊": "驚", "惧": "懼", "惨": "慘", "惩": "懲", "惫": "憊", "惬": "愜", "惭": "慚", "惮": "憚", "惯": "慣", "愠": "慍", "愤": "憤", "愦": "憒", "慑": "懾", "懒": "懶", "戋": "戔", "戏": "戲", "戗": "戧", "战": "戰", "扑": "撲", "执": "執", "扩": "擴", "扪": "捫", "扫": "掃", "扰": "擾", "抚": "撫", "抛": "拋", "抟": "摶", "抠": "摳", "抡": "掄", "抢": "搶", "担": "擔", "拟": "擬", "拢": "攏", "拣": "揀", "拥": "擁", "拦": "攔", "拧": "擰", "拨": "撥", "挂": "掛", "挚": "摯", "挛": "攣", "挞": "撻", "挟": "挾", "挠": "撓", "挡": "擋", "挢": "撟", "挣": "掙", "挤": "擠", "挥": "揮", "捞": "撈", "损": "損", "捡": "撿", "捣": "搗", "掳": "擄", "掴": "摑", "掷": "擲", "掸": "撣", "掺": "摻", "掻": "搔", "掼": "摜", "揽": "攬", "搀": "攙", "搁": "擱", "搂": "摟", "搅": "攪", "摆": "擺", "摇": "搖", "摈": "擯", "摊": "攤", "撄": "攖", "撵": "攆", "撷": "擷", "撸": "擼", "撺": "攛", "擞": "擻", "擧": "舉", "攒": "攢", "敌": "敵", "斋": "齋", "斓": "斕", "断": "斷", "旣": "既", "旷": "曠", "旸": "暘", "昙": "曇", "昼": "晝", "晋": "晉", "晒": "曬", "晓": "曉", "晔": "曄", "晕": "暈", "晖": "暉", "暧": "曖", "曽": "曾", "朮": "術", "杀": "殺", "权": "權", "杨": "楊", "杩": "榪", "杰": "傑", "构": "構", "枞": "樅", "枢": "樞", "枣": "棗", "枥": "櫪", "枧": "棧", "枨": "棖", "枪": "槍", "枫": "楓", "枭": "梟", "柜": "櫃", "柠": "檸", "柽": "檉", "栀": "梔", "栅": "柵", "栈": "棧", "栉": "櫛", "栊": "櫳", "栋": "棟", "栌": "櫨", "栎": "櫟", "树": "樹", "栾": "欒", "桠": "椏", "桡": "橈", "桢": "楨", "桤": "榿", "桥": "橋", "桦": "樺", "桧": "檜", "桨": "槳", "桩": "樁", "梦": "夢", "棂": "欞", "椟": "櫝", "椠": "槧", "椤": "欏", "榄": "欖", "榇": "櫬", "榈": "櫚", "榉": "櫸", "槚": "檟", "槛": "檻", "槠": "櫧", "樯": "檣", "樱": "櫻", "橱": "櫥", "橹": "櫓", "欤": "歟", "欧": "歐", "歼": "殲", "殇": "殤", "残": "殘", "殒": "殞", "殓": "殮", "殚": "殫", "殡": "殯", "殴": "毆", "毂": "轂", "毕": "畢", "毙": "斃", "毡": "氈", "气": "氣", "氢": "氫", "氩": "氬", "氲": "氳", "汇": "匯", "汹": "洶", "沟": "溝", "沣": "灃", "沤": "漚", "沥": "瀝", "沦": "淪", "沧": "滄", "沨": "渢", "沩": "溈", "沪": "滬", "泞": "濘", "泪": "淚", "泶": "澩", "泷": "瀧", "泸": "瀘", "泺": "濼", "泻": "瀉", "泼": "潑", "泾": "涇", "洁": "潔", "洒": "灑", "洼": "窪", "浃": "浹", "浅": "淺", "浆": "漿", "浇": "澆", "浈": "湞", "浊": "濁", "测": "測", "浍": "澮", "浐": "滻", "浑": "渾", "浒": "滸", "浓": "濃", "涂": "塗", "涛": "濤", "涝": "澇", "涞": "淶", "涟": "漣", "涠": "潿", "涡": "渦", "涣": "渙", "涤": "滌", "润": "潤", "涧": "澗", "涨": "漲", "涩": "澀", "渊": "淵", "渌": "淥", "渍": "漬", "渎": "瀆", "渑": "澠", "渔": "漁", "渗": "滲", "温": "溫", "湿": "濕", "溃": "潰", "溅": "濺", "溆": "漵", "滞": "滯", "滟": "灧", "滢": "瀅", "滥": "濫", "滦": "灤", "滨": "濱", "滩": "灘", "滪": "澦", "潆": "瀠", "潇": "瀟", "潋": "瀲", "潍": "濰", "潜": "潛", "潴": "瀦", "澜": "瀾", "濑": "瀨", "濒": "瀕", "灏": "灝", "灭": "滅", "灯": "燈", "灵": "靈", "灾": "災", "灿": "燦", "炀": "煬", "炉": "爐", "炖": "燉", "炜": "煒", "炝": "熗", "炼": "煉", "炽": "熾", "烁": "爍", "烂": "爛", "烃": "烴", "烛": "燭", "烟": "煙", "烦": "煩", "烧": "燒", "烨": "燁", "烩": "燴", "烫": "燙", "烬": "燼", "热": "熱", "焕": "煥", "焖": "燜", "焘": "燾", "煑": "煮", "爘": "舘", "爲": "為", "爷": "爺", "牍": "牘", "牦": "氂", "牵": "牽", "牺": "犧", "犊": "犢", "犷": "獷", "犸": "獁", "犹": "猶", "狈": "狽", "狝": "獮", "狞": "獰", "独": "獨", "狭": "狹", "狮": "獅", "狯": "獪", "狰": "猙", "狱": "獄", "狲": "猻", "猃": "獫", "猎": "獵", "猕": "獼", "猡": "玀", "猪": "豬", "猫": "貓", "献": "獻", "里": "裡", "后": "後", "松": "鬆", "苏": "蘇", "粤": "粵", "琼": "瓊"};
+function toTW(s){ if(s==null)return s; let out=String(s);
+  Object.keys(S2T_PHRASES).sort((a,b)=>b.length-a.length).forEach(k=>{ out=out.split(k).join(S2T_PHRASES[k]); });
+  return [...out].map(ch=>S2T_MAP[ch]||ch).join(''); }
+let UI_LANG='zh';
+try{ const savedLang=localStorage.getItem('travel-map-lang'); if(['en','zh','tw'].includes(savedLang)) UI_LANG=savedLang; }catch(e){}
+const COUNTRY_EN_UI={'中国':'China','香港':'Hong Kong','澳门':'Macau','台湾':'Taiwan','日本':'Japan','韩国':'South Korea','泰国':'Thailand','新加坡':'Singapore','马来西亚':'Malaysia','印尼':'Indonesia','越南':'Vietnam','埃及':'Egypt','澳洲':'Australia','澳大利亚':'Australia','新西兰':'New Zealand','法国':'France','英国':'United Kingdom','美国':'United States','加拿大':'Canada','意大利':'Italy','西班牙':'Spain','葡萄牙':'Portugal','德国':'Germany','荷兰':'Netherlands','瑞士':'Switzerland','奥地利':'Austria','希腊':'Greece','土耳其':'Turkey','印度':'India','菲律宾':'Philippines','柬埔寨':'Cambodia','老挝':'Laos','缅甸':'Myanmar','蒙古':'Mongolia','俄罗斯':'Russia','冰岛':'Iceland','爱尔兰':'Ireland','挪威':'Norway','瑞典':'Sweden','芬兰':'Finland','丹麦':'Denmark','捷克':'Czechia','匈牙利':'Hungary','波兰':'Poland','克罗地亚':'Croatia','摩洛哥':'Morocco','南非':'South Africa','肯尼亚':'Kenya','墨西哥':'Mexico','巴西':'Brazil','阿根廷':'Argentina','智利':'Chile','秘鲁':'Peru','斐济':'Fiji'};
+const PROVINCE_EN_UI={'北京':'Beijing','天津':'Tianjin','河北':'Hebei','山西':'Shanxi','内蒙古':'Inner Mongolia','辽宁':'Liaoning','吉林':'Jilin','黑龙江':'Heilongjiang','上海':'Shanghai','江苏':'Jiangsu','浙江':'Zhejiang','安徽':'Anhui','福建':'Fujian','江西':'Jiangxi','山东':'Shandong','河南':'Henan','湖北':'Hubei','湖南':'Hunan','广东':'Guangdong','广西':'Guangxi','海南':'Hainan','重庆':'Chongqing','四川':'Sichuan','贵州':'Guizhou','云南':'Yunnan','西藏':'Tibet','陕西':'Shaanxi','甘肃':'Gansu','青海':'Qinghai','宁夏':'Ningxia','新疆':'Xinjiang','香港':'Hong Kong','澳门':'Macau','台湾':'Taiwan'};
+const GROUP_LABEL_EN={cn:'Mainland China',gr:'HK · Macau · Taiwan',jk:'Japan & Korea',sea:'Southeast Asia',oc:'Oceania',eg:'Africa',world:'World'};
+function tr(zh,en){ return UI_LANG==='en'?en:(UI_LANG==='tw'?toTW(zh):zh); }
+function locName(name){ return UI_LANG==='tw'?toTW(name):name; }
+const PLACE_EN_UI={'嵊泗列岛':'Shengsi Islands','扬州':'Yangzhou','无锡':'Wuxi','厦门':'Xiamen','漳州':'Zhangzhou','青岛':'Qingdao','景德镇':'Jingdezhen','丽江':'Lijiang','大理':'Dali','香格里拉':'Shangri-La','杭州·临平':'Hangzhou · Linping','绍兴·诸暨':'Shaoxing · Zhuji','长沙':'Changsha','重庆':'Chongqing','东京':'Tokyo','富士山':'Mount Fuji','京都':'Kyoto','大阪':'Osaka','奈良':'Nara','曼谷':'Bangkok','芭提雅':'Pattaya','普吉岛':'Phuket','苏州':'Suzhou','新加坡':'Singapore','吉隆坡':'Kuala Lumpur','深圳':'Shenzhen','武汉':'Wuhan','佛山·顺德':'Foshan · Shunde','杭州':'Hangzhou','广州':'Guangzhou','台北':'Taipei','十分·九份':'Shifen · Jiufen','台中':'Taichung','济州岛':'Jeju Island','成都':'Chengdu','甘孜':'Ganzi','阿坝':'Aba','高雄':'Kaohsiung','恒春':'Hengchun','垦丁':'Kenting','台南':'Tainan','桂林·阳朔':'Guilin · Yangshuo','惠州·惠阳':'Huizhou · Huiyang','佛山·禅城':'Foshan · Chancheng','广州·清远':'Guangzhou · Qingyuan','苏州·同里':'Suzhou · Tongli','清迈':'Chiang Mai','开罗':'Cairo','吉萨':'Giza','赫尔格达':'Hurghada','卢克索':'Luxor','墨尔本':'Melbourne','悉尼':'Sydney','卧龙岗':'Wollongong','江门':'Jiangmen','岘港':'Da Nang','会安':'Hoi An','泗水':'Surabaya','巴厘岛':'Bali','湖州·南浔':'Huzhou · Nanxun','桐乡·乌镇':'Tongxiang · Wuzhen','槟城':'Penang','泉州':'Quanzhou','马六甲':'Malacca','下拉布安':'Labuan Bajo','科莫多':'Komodo','亚庇':'Kota Kinabalu','梅州':'Meizhou','凯里':'Kaili','雷山·郎德上寨':'Leishan · Langde Shangzhai','雷山·千户苗寨':'Leishan · Qianhu Miao Village','榕江·大利侗寨':'Rongjiang · Dali Dong Village','肇庆':'Zhaoqing','中山':'Zhongshan','珠海':'Zhuhai','基督城':'Christchurch','蒂卡波':'Lake Tekapo','皇后镇':'Queenstown','奥克兰':'Auckland','香港':'Hong Kong','澳门':'Macau','巴黎':'Paris','上海':'Shanghai','北京':'Beijing','南京':'Nanjing','西安':'Xi’an','天津':'Tianjin','昆明':'Kunming','贵阳':'Guiyang','福州':'Fuzhou','济南':'Jinan','郑州':'Zhengzhou','合肥':'Hefei','南昌':'Nanchang','太原':'Taiyuan','石家庄':'Shijiazhuang','哈尔滨':'Harbin','长春':'Changchun','沈阳':'Shenyang','大连':'Dalian','兰州':'Lanzhou','银川':'Yinchuan','西宁':'Xining','呼和浩特':'Hohhot','乌鲁木齐':'Ürümqi','拉萨':'Lhasa','海口':'Haikou','三亚':'Sanya','南宁':'Nanning','宁波':'Ningbo','温州':'Wenzhou','金华':'Jinhua','嘉兴':'Jiaxing','台州':'Taizhou','绍兴':'Shaoxing','湖州':'Huzhou','佛山':'Foshan','东莞':'Dongguan','惠州':'Huizhou','清远':'Qingyuan','阳朔':'Yangshuo','桂林':'Guilin','临平':'Linping','诸暨':'Zhuji','顺德':'Shunde','禅城':'Chancheng','惠阳':'Huiyang','同里':'Tongli','南浔':'Nanxun','乌镇':'Wuzhen','桐乡':'Tongxiang','雷山':'Leishan','榕江':'Rongjiang','郎德上寨':'Langde Shangzhai','千户苗寨':'Qianhu Miao Village','大利侗寨':'Dali Dong Village','十分':'Shifen','九份':'Jiufen'};
+const REGION_EN_UI={'迪庆':'Diqing','山梨县':'Yamanashi','新北':'New Taipei','屏东':'Pingtung','弗洛勒斯':'Flores','沙巴':'Sabah','坎特伯雷':'Canterbury','奥塔哥':'Otago','关西':'Kansai','新南威尔士':'New South Wales'};
+function placeNameEn(name){ if(!name)return ''; if(PLACE_EN_UI[name])return PLACE_EN_UI[name]; return String(name).split('·').map(x=>PLACE_EN_UI[x]||PROVINCE_EN_UI[x]||REGION_EN_UI[x]||COUNTRY_EN_UI[x]||x).join(' · '); }
+function placeNameLabel(name){ return UI_LANG==='en'?placeNameEn(name):locName(name); }
+function countryLabel(name){ return UI_LANG==='en'?(COUNTRY_EN_UI[name]||name):locName(name); }
+function regionLabel(name){ if(!name)return ''; const p=String(name).split('·'); return p.map(x=>UI_LANG==='en'?(PROVINCE_EN_UI[x]||REGION_EN_UI[x]||PLACE_EN_UI[x]||x):locName(x)).join(' · '); }
+function trMsg(s){
+  if(UI_LANG==='tw') return toTW(s);
+  if(UI_LANG!=='en') return s;
+  const exact={'先填城市，再搜索定位。':'Enter a city first, then search.','正在搜索定位…':'Searching…','没搜到这个地点，换个写法试试，例如加上国家名：京都 日本。':'Place not found. Try adding the country, e.g. Kyoto Japan.','定位服务连不上（国内可能受限），稍后再试，或换个网络。':'Location service unavailable. Try again later.','定位服务连不上（国内可能受限），稍后再试。':'Location service unavailable. Try again later.','先填你家的城市。':'Enter your home city first.','家的国家没选对：在国家框里输入并从下拉列表里选一个。':'Pick the home country from the dropdown.','没搜到这个城市，换个写法试试。':'City not found. Try another spelling.','请填写城市。':'Enter a city.','请先点「搜索定位」获取这个城市的坐标。':'Tap “Search” first to locate this city.','请填写年份。':'Enter a year.','国家没选对：在国家框里输入并从下拉列表里选一个。':'Pick a country from the dropdown.','文字导出失败，请再试一次。':'Text export failed. Please try again.','正在生成 index.html…':'Generating index.html…','已清空。现在添加你的第一个地点吧。':'Cleared. Add your first place.'};
+  if(exact[s]) return exact[s];
+  let m;
+  if(m=s.match(/^已定位，确认国家和年份后点「添加这个地点」。$/)) return 'Located. Check country and year, then tap “Add this place”.';
+  if(m=s.match(/^已把「(.+)」设为你的家。$/)) return 'Home set to '+m[1]+'.';
+  if(m=s.match(/^已更新「(.+)」。$/)) return 'Updated '+m[1]+'.';
+  if(m=s.match(/^已添加「(.+)」，可以继续添加下一个。$/)) return 'Added '+m[1]+'. You can add the next one.';
+  if(m=s.match(/^已删除「(.+)」。$/)) return 'Deleted '+m[1]+'.';
+  if(m=s.match(/^正在修改「(.+)」，改完点「保存修改」。$/)) return 'Editing '+m[1]+'. Tap “Save changes” when done.';
+  if(m=s.match(/^文字记录已复制到剪贴板，并下载 (.+)，可粘贴到备忘录。$/)) return 'Copied to clipboard and downloaded '+m[1]+'.';
+  if(m=s.match(/^已下载 (.+)（剪贴板复制失败，可打开 txt 复制）。$/)) return 'Downloaded '+m[1]+' (clipboard copy failed).';
+  if(s.startsWith('已下载 index.html。')) return 'Downloaded index.html. Upload it to your GitHub repo (Add file → Upload files), overwrite, commit, then refresh in about a minute.';
+  if(s.startsWith('生成失败')) return 'Export failed (local files cannot be read by the browser). Use your map website URL, or the copy-data backup below.';
+  if(s.startsWith('数据代码已复制。')) return 'Data code copied. Edit index.html in your GitHub repo and replace the TRIPS, HOME and MAP_TITLE sections.';
+  if(s.startsWith('已添加 ')) return s.replace(/^已添加 (\d+) 段（点一行可修改，× 删除）$/,'$1 trips added (tap a row to edit, × to delete)');
+  return s;
+}
+function applyStaticLang(){
+  document.documentElement.lang=UI_LANG==='en'?'en':(UI_LANG==='tw'?'zh-Hant':'zh-CN');
+  document.querySelectorAll('[data-zh]').forEach(el=>{ el.textContent=tr(el.dataset.zh,el.dataset.en||el.dataset.zh); });
+  document.querySelectorAll('[data-ph-zh]').forEach(el=>{ el.placeholder=tr(el.dataset.phZh,el.dataset.phEn||el.dataset.phZh); });
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===UI_LANG));
+  const sb=document.getElementById('sidebar-toggle');
+  if(sb){ const hidden=document.getElementById('sidebar').classList.contains('hidden'); sb.textContent=hidden?tr('‹ 显示列表','‹ Show list'):tr('隐藏列表 ›','Hide list ›'); }
+  const addBtn=document.getElementById('ed-add');
+  if(addBtn){ const saving=/保存|Save/.test(addBtn.textContent); addBtn.textContent=saving?tr('保存修改','Save changes'):tr('添加这个地点','Add this place'); }
+  const eb=document.getElementById('edit-btn');
+  if(eb){ const editing=document.getElementById('sidebar').classList.contains('editing'); eb.textContent=editing?tr('✓ 完成编辑','✓ Done'):tr('✎ 做我的地图','✎ Make my map'); }
+}
+function renderLegend(){
+  document.getElementById('legend').innerHTML=Object.entries(GROUP_LABEL).filter(([g])=>g!=='world').map(([g,label])=>
+    `<span class="legend-item"><span class="legend-pin" style="background:var(--${g})"></span>${UI_LANG==='en'?GROUP_LABEL_EN[g]:locName(label)}</span>`).join('');
+}
+function setUILang(v){
+  if(!['en','zh','tw'].includes(v)) return;
+  UI_LANG=v;
+  try{ localStorage.setItem('travel-map-lang',v); }catch(e){}
+  applyStaticLang();
+  if(typeof renderStats==='function') renderStats();
+  renderLegend();
+  document.querySelectorAll('.country-label').forEach(el=>{ el.textContent=UI_LANG==='en'?(el.dataset.en||el.textContent):locName(el.dataset.zh||el.textContent); });
+  document.querySelectorAll('.province-label').forEach(el=>{ el.textContent=UI_LANG==='en'?(PROVINCE_EN_UI[el.dataset.province]||el.dataset.province):locName(el.dataset.province); });
+  if(typeof renderHome==='function') renderHome();
+  if(typeof buildMarkers==='function') buildMarkers();
+  if(typeof buildSidebar==='function') buildSidebar();
+  if(typeof renderTimeline==='function') renderTimeline();
+  if(typeof updateZoomLayer==='function') updateZoomLayer();
+  const edList=document.getElementById('editor-list');
+  if(edList&&window.__renderEditorList) window.__renderEditorList();
+}
+document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setUILang(b.dataset.lang)));
+applyStaticLang();
+
 let YEARS=[], PLACES=[], COUNTRIES=[];
 function computeDerived(){
   YEARS=[...new Set(TRIPS.map(t=>t.y))].sort();
@@ -386,18 +470,16 @@ const CLUSTER_ZOOM = 5;
 /* ============ 头部统计 & 图例 ============ */
 function renderStats(){
   document.getElementById('stats').innerHTML=`
-    <div class="stat"><b>${TRIPS.length}</b>段旅程</div>
-    <div class="stat"><b>${PLACES.length}</b>个地点</div>
-    <div class="stat"><b>${COUNTRIES.length}</b>个国家/地区</div>
-    <div class="stat"><b>${YEARS.length}</b>年跨度</div>`;
+    <div class="stat"><b>${TRIPS.length}</b>${tr('段旅程','trips')}</div>
+    <div class="stat"><b>${PLACES.length}</b>${tr('个地点','places')}</div>
+    <div class="stat"><b>${COUNTRIES.length}</b>${tr('个国家/地区','countries & regions')}</div>
+    <div class="stat"><b>${YEARS.length}</b>${tr('年跨度','years')}</div>`;
   document.getElementById('map-title').textContent=MAP_TITLE;
   const sub=document.querySelector('.subtitle');
   if(sub) sub.textContent=YEARS.length?`${YEARS[0]} — ${YEARS[YEARS.length-1]}`:'';
 }
 renderStats();
-document.getElementById('legend').innerHTML = Object.entries(GROUP_LABEL).filter(([g])=>g!=='world').map(([g,label])=>
-  `<span class="legend-item"><span class="legend-pin" style="background:var(--${g})"></span>${label}</span>`
-).join('');
+renderLegend();
 
 /* ============ 地图 ============ */
 const map = L.map('map', {zoomControl:true, worldCopyJump:true});
@@ -429,7 +511,7 @@ function renderHome(){
   homeLayer.clearLayers();
   if(!HOME)return;
   const icon=L.divIcon({className:'',html:'<div class="home-pin"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg></div>',iconSize:[20,20],iconAnchor:[10,10]});
-  L.marker([HOME.lat,HOME.lng],{icon,zIndexOffset:1000}).bindPopup(`<div class="popup-title">家 · ${HOME.name}</div>`).addTo(homeLayer);
+  L.marker([HOME.lat,HOME.lng],{icon,zIndexOffset:1000}).bindPopup(`<div class="popup-title">${tr('家','Home')} · ${placeNameLabel(HOME.name)}</div>`).addTo(homeLayer);
 }
 renderHome();
 function provinceStyle(f){
@@ -452,7 +534,7 @@ CHINA_PROVINCES.features.forEach(f=>{
     if(area>bestArea){bestArea=area;best=[(minY+maxY)/2,(minX+maxX)/2];}
   });
   const short=f.properties.name.replace(/(省|市|自治区|特别行政区|壮族|回族|维吾尔)/g,'');
-  L.marker(best,{interactive:false,icon:L.divIcon({className:'',html:`<div class="province-label" data-province="${short}">${short}</div>`,iconSize:[60,16],iconAnchor:[30,8]})}).addTo(provinceLabelLayer);
+  L.marker(best,{interactive:false,icon:L.divIcon({className:'',html:`<div class="province-label" data-province="${short}">${UI_LANG==='en'?(PROVINCE_EN_UI[short]||short):locName(short)}</div>`,iconSize:[60,16],iconAnchor:[30,8]})}).addTo(provinceLabelLayer);
 });
 provinceLabelLayer.addTo(map);
 const countryLabelLayer=L.layerGroup();
@@ -468,7 +550,7 @@ WORLD_GEOJSON.features.forEach(f=>{
   });
   const zl=bestDiag>=18?4:bestDiag>=8?5:bestDiag>=3.5?6:7;
   const name=CN_NAME[f.id]||f.properties.name;
-  L.marker(best,{interactive:false,icon:L.divIcon({className:'',html:`<div class="country-label zl${zl}" data-iso="${f.id}">${name}</div>`,iconSize:[80,16],iconAnchor:[40,8]})}).addTo(countryLabelLayer);
+  L.marker(best,{interactive:false,icon:L.divIcon({className:'',html:`<div class="country-label zl${zl}" data-iso="${f.id}" data-zh="${name}" data-en="${f.properties.name}">${UI_LANG==='en'?f.properties.name:locName(name)}</div>`,iconSize:[80,16],iconAnchor:[40,8]})}).addTo(countryLabelLayer);
 });
 countryLabelLayer.addTo(map);
 function refreshLabelColors(){
@@ -496,9 +578,9 @@ function buildMarkers(){
   placeLayer.clearLayers(); clusterLayer.clearLayers();
   PLACES.forEach(pl=>{
     const marker=L.marker([pl.lat,pl.lng],{icon:pinIcon(pl)});
-    const sub=[pl.region,pl.country].filter(Boolean).join(' · ');
-    marker.bindPopup(`<div class="popup-title">${pl.name}</div><div class="popup-sub">${sub}</div><div class="popup-years">${pl.years.slice().sort().join(' · ')}</div>`);
-    marker.bindTooltip(pl.name,{permanent:true,direction:'right',offset:[10,-14],className:'pin-label'});
+    const sub=[regionLabel(pl.region),countryLabel(pl.country)].filter(Boolean).join(' · ');
+    marker.bindPopup(`<div class="popup-title">${placeNameLabel(pl.name)}</div><div class="popup-sub">${sub}</div><div class="popup-years">${pl.years.slice().sort().join(' · ')}</div>`);
+    marker.bindTooltip(placeNameLabel(pl.name),{permanent:true,direction:'right',offset:[10,-14],className:'pin-label'});
     marker._place=pl; marker.addTo(placeLayer);
   });
   COUNTRIES.forEach(c=>{
@@ -508,7 +590,7 @@ function buildMarkers(){
   });
 }
 function clusterIcon(c){
-  return L.divIcon({className:'',html:`<div class="cluster-wrap"><div class="cluster-badge">${c.placeCount}</div><div class="cluster-label">${c.country}</div></div>`,iconSize:[80,58],iconAnchor:[40,17]});
+  return L.divIcon({className:'',html:`<div class="cluster-wrap"><div class="cluster-badge">${c.placeCount}</div><div class="cluster-label">${countryLabel(c.country)}</div></div>`,iconSize:[80,58],iconAnchor:[40,17]});
 }
 buildMarkers();
 
@@ -520,12 +602,12 @@ function buildSidebar(){
     const items=TRIPS.filter(t=>t.y===y);
     const section=document.createElement('div');
     section.className='year-section'; section.dataset.year=y;
-    section.innerHTML=`<div class="year-head"><span>${y}</span><span>${items.length} 段</span></div>`;
+    section.innerHTML=`<div class="year-head"><span>${y}</span><span>${items.length} ${tr('段','trips')}</span></div>`;
     items.forEach(t=>{
       const row=document.createElement('div');
       row.className='trip-item'; row.dataset.year=t.y;
-      row.dataset.text=(t.name+t.region+t.country).toLowerCase();
-      const label=[t.country,t.region,t.name].filter(Boolean).filter((v,i,a)=>i===0||v!==a[i-1]).join(' - ');
+      row.dataset.text=(t.name+t.region+t.country+' '+placeNameEn(t.name)+' '+(COUNTRY_EN_UI[t.country]||'')).toLowerCase();
+      const label=[countryLabel(t.country),regionLabel(t.region),placeNameLabel(t.name)].filter(Boolean).filter((v,i,a)=>i===0||v!==a[i-1]).join(' - ');
       row.innerHTML=`<span class="pin-dot" style="background:var(--${t.g})"></span><span class="txt"><span class="name">${label}</span></span>`;
       const pinEl=()=>{const key=t.lat.toFixed(3)+','+t.lng.toFixed(3);const m=placeLayer.getLayers().find(l=>(l._place.lat.toFixed(3)+','+l._place.lng.toFixed(3))===key);const el=m&&m.getElement();return el&&el.querySelector('.pin');};
       row.addEventListener('mouseenter',()=>{const el=pinEl();if(el)el.classList.add('pin-hover');});
@@ -546,7 +628,7 @@ function renderTimeline(){
   timeline.innerHTML = '';
   const allBtn = document.createElement('button');
   allBtn.className = 'tl-btn' + (activeYear==='all' ? ' active' : '');
-  allBtn.innerHTML = `全部 <span class="count">${TRIPS.length}</span>`;
+  allBtn.innerHTML = `${tr('全部','All')} <span class="count">${TRIPS.length}</span>`;
   allBtn.onclick = ()=>setYear('all');
   timeline.appendChild(allBtn);
 
@@ -643,7 +725,7 @@ const sidebarEl = document.getElementById('sidebar');
 const sidebarToggle = document.getElementById('sidebar-toggle');
 sidebarToggle.addEventListener('click', ()=>{
   const hidden = sidebarEl.classList.toggle('hidden');
-  sidebarToggle.textContent = hidden ? '‹ 显示列表' : '隐藏列表 ›';
+  sidebarToggle.textContent = hidden ? tr('‹ 显示列表','‹ Show list') : tr('隐藏列表 ›','Hide list ›');
   setTimeout(()=>map.invalidateSize(), 60);
 });
 
@@ -672,7 +754,7 @@ function renderAll(){
   buildMarkers(); buildSidebar(); renderTimeline(); updateZoomLayer();
 }
 
-/* ============ 导出分享图（语言 中文/English × 国际版/中国版 × 6 种样式，纯前端 canvas） ============ */
+/* ============ 导出分享图（语言 EN/简体/繁体 × 国际版/中国版 × 年份多选 × 6 种样式，纯前端 canvas） ============ */
 const SHARE_STYLES=[
   {id:'minimal',name:'极简 IG',desc:'米白陶土 · 大数字统计',nameEn:'Minimal',descEn:'Cream & terracotta · big numbers'},
   {id:'poster',name:'撞色海报',desc:'黑底荧光绿 · 大数字统计',nameEn:'Bold Poster',descEn:'Black & neon green · big numbers'},
@@ -689,18 +771,136 @@ function shareRoundRect(ctx,x,y,w,h,r){
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
-async function exportShareImage(returnDataUrl,style,scope,lang,scale){
+const SHARE_PROVINCE_EN={'北京':'BEIJING','天津':'TIANJIN','河北':'HEBEI','山西':'SHANXI','内蒙古':'INNER MONGOLIA','辽宁':'LIAONING','吉林':'JILIN','黑龙江':'HEILONGJIANG','上海':'SHANGHAI','江苏':'JIANGSU','浙江':'ZHEJIANG','安徽':'ANHUI','福建':'FUJIAN','江西':'JIANGXI','山东':'SHANDONG','河南':'HENAN','湖北':'HUBEI','湖南':'HUNAN','广东':'GUANGDONG','广西':'GUANGXI','海南':'HAINAN','重庆':'CHONGQING','四川':'SICHUAN','贵州':'GUIZHOU','云南':'YUNNAN','西藏':'TIBET','陕西':'SHAANXI','甘肃':'GANSU','青海':'QINGHAI','宁夏':'NINGXIA','新疆':'XINJIANG','香港':'HONG KONG','澳门':'MACAU','台湾':'TAIWAN'};
+const SHARE_COUNTRY_EN={'中国':'CHINA','香港':'HONG KONG','澳门':'MACAU','台湾':'TAIWAN','日本':'JAPAN','韩国':'SOUTH KOREA','泰国':'THAILAND','新加坡':'SINGAPORE','马来西亚':'MALAYSIA','印尼':'INDONESIA','越南':'VIETNAM','埃及':'EGYPT','澳洲':'AUSTRALIA','澳大利亚':'AUSTRALIA','新西兰':'NEW ZEALAND','法国':'FRANCE','英国':'UNITED KINGDOM','美国':'UNITED STATES','加拿大':'CANADA','意大利':'ITALY','西班牙':'SPAIN','葡萄牙':'PORTUGAL','德国':'GERMANY','荷兰':'NETHERLANDS','瑞士':'SWITZERLAND','奥地利':'AUSTRIA','希腊':'GREECE','土耳其':'TURKEY','阿联酋':'UAE','卡塔尔':'QATAR','印度':'INDIA','尼泊尔':'NEPAL','斯里兰卡':'SRI LANKA','马尔代夫':'MALDIVES','菲律宾':'PHILIPPINES','柬埔寨':'CAMBODIA','老挝':'LAOS','缅甸':'MYANMAR','文莱':'BRUNEI','蒙古':'MONGOLIA','俄罗斯':'RUSSIA','冰岛':'ICELAND','爱尔兰':'IRELAND','挪威':'NORWAY','瑞典':'SWEDEN','芬兰':'FINLAND','丹麦':'DENMARK','捷克':'CZECHIA','匈牙利':'HUNGARY','波兰':'POLAND','克罗地亚':'CROATIA','摩洛哥':'MOROCCO','南非':'SOUTH AFRICA','肯尼亚':'KENYA','坦桑尼亚':'TANZANIA','墨西哥':'MEXICO','巴西':'BRAZIL','阿根廷':'ARGENTINA','智利':'CHILE','秘鲁':'PERU','斐济':'FIJI'};
+const SHARE_CHINA_COUNTRIES=['中国','香港','澳门','台湾'];
+function resolveShareYears(yearSelection){
+  const availableYears=[...new Set(TRIPS.map(t=>Number(t.y)).filter(Number.isFinite))].sort((a,b)=>a-b);
+  let set=null;
+  if(yearSelection===undefined){
+    if(typeof activeYear!=='undefined'&&activeYear!=='all') set=new Set([Number(activeYear)]);
+  } else if(yearSelection!==null&&yearSelection!=='all'){
+    const raw=yearSelection instanceof Set?[...yearSelection]:Array.isArray(yearSelection)?yearSelection:[yearSelection];
+    set=new Set(raw.map(Number).filter(y=>availableYears.includes(y)));
+    if(!set.size||set.size===availableYears.length) set=null;
+  }
+  const sorted=set?[...set].sort((a,b)=>a-b):availableYears;
+  const label=!set?'all-years'
+    :(sorted.length>1&&sorted.every((y,i)=>i===0||y===sorted[i-1]+1)
+      ?`${sorted[0]}-${sorted[sorted.length-1]}`:sorted.join('_'));
+  return {set,availableYears,sorted,label};
+}
+/* 文字导出：不做网站也能留一份记录，按年份倒序、国家/省份分组，可粘贴到备忘录 */
+function buildTravelTextExport(opts){
+  opts=opts||{};
+  const lang=['en','tw'].includes(opts.lang)?opts.lang:'zh', zh=lang!=='en';
+  const scope=opts.scope==='china'?'china':'world', china=scope==='china';
+  const yearInfo=resolveShareYears(opts.years===undefined?'all':opts.years);
+  let selected=yearInfo.set?TRIPS.filter(t=>yearInfo.set.has(Number(t.y))):TRIPS.slice();
+  if(china) selected=selected.filter(t=>SHARE_CHINA_COUNTRIES.includes(t.country));
+  const normalizeProvince=v=>String(v||'').split('·')[0]
+    .replace(/(省|市|自治区|特别行政区|壮族|回族|维吾尔)/g,'').trim();
+  const provinceOf=t=>(t.country!=='中国'&&SHARE_CHINA_COUNTRIES.includes(t.country))
+    ?t.country:normalizeProvince(t.region||t.name);
+  const groupOf=t=>china?provinceOf(t):t.country;
+  const placeLabel=t=>{
+    const name=lang==='en'?placeNameEn(t.name):t.name;
+    const regionEn=v=>String(v||'').split('·').filter(Boolean).map(x=>PROVINCE_EN_UI[x]||REGION_EN_UI[x]||PLACE_EN_UI[x]||x).join(' · ');
+    if(china){
+      const parts=String(t.region||'').split('·').filter(Boolean);
+      const sub=parts.length>1?parts[parts.length-1]:'';
+      if(lang==='en') return sub&&sub!==t.name?`${regionEn(sub)} · ${name}`:name;
+      return sub&&sub!==t.name?`${sub}·${t.name}`:t.name;
+    }
+    const region=String(t.region||'').trim();
+    if(lang==='en') return region&&region!==t.name&&region!==t.country?`${regionEn(region)} · ${name}`:name;
+    return region&&region!==t.name&&region!==t.country?`${region}·${t.name}`:t.name;
+  };
+  const distinctPlaces=new Set(selected.map(t=>Number(t.lat).toFixed(3)+','+Number(t.lng).toFixed(3))).size;
+  const groupCount=new Set(selected.map(groupOf).filter(Boolean)).size;
+  const yearCount=new Set(selected.map(t=>Number(t.y))).size;
+  const lines=[String(MAP_TITLE||'Travel Log')];
+  lines.push(zh
+    ?`${selected.length} 段旅程 · ${distinctPlaces} 个地点 · ${groupCount} 个${china?'省份/地区':'国家/地区'} · ${yearCount} 年`
+    :`${selected.length} trips · ${distinctPlaces} places · ${groupCount} ${china?'provinces & regions':'countries & regions'} · ${yearCount} ${yearCount===1?'year':'years'}`);
+  if(HOME&&HOME.name) lines.push(zh?`家：${HOME.name}`:`Home: ${placeNameEn(HOME.name)}`);
+  if(!selected.length){ lines.push('',zh?'暂无记录':'No trips yet'); return lines.join('\n'); }
+  const byYear=new Map();
+  selected.forEach(t=>{ const y=Number(t.y); if(!byYear.has(y)) byYear.set(y,[]); byYear.get(y).push(t); });
+  [...byYear.keys()].sort((a,b)=>b-a).forEach(y=>{
+    const trips=byYear.get(y);
+    lines.push('',zh?`${y}（${trips.length} 段）`:`${y} (${trips.length} trips)`);
+    const byGroup=new Map();
+    trips.forEach(t=>{ const g=groupOf(t)||(zh?'其他':'Other'); if(!byGroup.has(g)) byGroup.set(g,[]); byGroup.get(g).push(t); });
+    byGroup.forEach((gTrips,g)=>{
+      const counts=new Map();
+      gTrips.forEach(t=>{ const label=placeLabel(t); counts.set(label,(counts.get(label)||0)+1); });
+      const places=[...counts.entries()].map(([label,n])=>n>1?`${label} ×${n}`:label);
+      const groupLabel=lang==='tw'?toTW(g):(zh?g:(china?(SHARE_PROVINCE_EN[g]||g):(SHARE_COUNTRY_EN[g]||g)));
+      lines.push(`${groupLabel}${zh?'：':': '}${places.join(zh?'、':', ')}`);
+    });
+  });
+  if(lang==='tw'){ for(let i=1;i<lines.length;i++) lines[i]=toTW(lines[i]); }
+  return lines.join('\n');
+}
+async function copyTextToClipboard(text){
+  try{ if(navigator.clipboard&&window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+    const ok=document.execCommand('copy'); ta.remove(); return !!ok;
+  }catch(e){ return false; }
+}
+/* 文字导出动作：复制到剪贴板 + 下载 txt（两个都做，复制失败也不影响下载） */
+async function downloadTravelTextExport(opts){
+  opts=opts||{};
+  const lang=['en','tw'].includes(opts.lang)?opts.lang:'zh';
+  const scope=opts.scope==='china'?'china':'world';
+  const yearInfo=resolveShareYears(opts.years===undefined?'all':opts.years);
+  const text=buildTravelTextExport({lang,scope,years:opts.years===undefined?'all':opts.years});
+  const copied=await copyTextToClipboard(text);
+  const filename=`travel-log-${scope==='china'?'china-':''}${lang}-${yearInfo.label}.txt`;
+  const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  return {text,copied,filename};
+}
+/* HTML 导出：下载包含最新数据的完整 index.html，上传覆盖即可发布网站 */
+async function downloadTravelHtml(){
+  const res=await fetch(location.href.split('#')[0],{cache:'no-store'});
+  if(!res.ok) throw new Error('fetch failed');
+  let html=await res.text();
+  const esc=(v,pretty)=>JSON.stringify(v,null,pretty?2:undefined).replace(/</g,'\\u003c');
+  const swap=(re,code)=>{if(!re.test(html))throw new Error('data pattern missing');html=html.replace(re,()=>code);};
+  swap(/^let TRIPS = [\s\S]*?\];$/m,'let TRIPS = '+esc(TRIPS,true)+';');
+  swap(/^let HOME = .*;$/m,'let HOME = '+esc(HOME)+';');
+  swap(/^let MAP_TITLE = .*;$/m,'let MAP_TITLE = '+esc(MAP_TITLE)+';');
+  const titleHtml=String(MAP_TITLE).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  html=html.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+titleHtml+'</title>');
+  html=html.replace(/<h1 id="map-title">[\s\S]*?<\/h1>/,()=>'<h1 id="map-title">'+titleHtml+'</h1>');
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a'); a.href=url; a.download='index.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelection){
   scope=scope==='china'?'china':'world';
   const china=scope==='china';
-  lang=lang==='en'?'en':'zh';
-  const zh=lang==='zh';
-  const T=(zhText,enText)=>zh?zhText:enText;
+  lang=['en','tw'].includes(lang)?lang:'zh';
+  const zh=lang!=='en';
+  const T=(zhText,enText)=>lang==='en'?enText:(lang==='tw'?toTW(zhText):zhText);
   /* 标题统一用 Travel Log，不随语言翻译 */
   const shareTitle=String(MAP_TITLE||'Travel Log');
-  const PROVINCE_EN={'北京':'BEIJING','天津':'TIANJIN','河北':'HEBEI','山西':'SHANXI','内蒙古':'INNER MONGOLIA','辽宁':'LIAONING','吉林':'JILIN','黑龙江':'HEILONGJIANG','上海':'SHANGHAI','江苏':'JIANGSU','浙江':'ZHEJIANG','安徽':'ANHUI','福建':'FUJIAN','江西':'JIANGXI','山东':'SHANDONG','河南':'HENAN','湖北':'HUBEI','湖南':'HUNAN','广东':'GUANGDONG','广西':'GUANGXI','海南':'HAINAN','重庆':'CHONGQING','四川':'SICHUAN','贵州':'GUIZHOU','云南':'YUNNAN','西藏':'TIBET','陕西':'SHAANXI','甘肃':'GANSU','青海':'QINGHAI','宁夏':'NINGXIA','新疆':'XINJIANG','香港':'HONG KONG','澳门':'MACAU','台湾':'TAIWAN'};
+  const PROVINCE_EN=SHARE_PROVINCE_EN;
   style=style||'minimal';
   if(china&&!CHINA_STYLE_IDS.includes(style)) style='minimal';
-  const selected = activeYear==='all' ? TRIPS.slice() : TRIPS.filter(t=>t.y===Number(activeYear));
+  const yearInfo=resolveShareYears(yearSelection);
+  const selectedYearSet=yearInfo.set;
+  const selected = selectedYearSet ? TRIPS.filter(t=>selectedYearSet.has(Number(t.y))) : TRIPS.slice();
+  const yearFileLabel=yearInfo.label;
   const placeMap=new Map();
   selected.forEach(t=>{
     const key=t.lat.toFixed(3)+','+t.lng.toFixed(3);
@@ -748,7 +948,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale){
     const clat=pls.reduce((s,p)=>s+p.lat,0)/pls.length;
     const clng=pls.reduce((s,p)=>s+p.lng,0)/pls.length;
     const rep=pls.reduce((best,p)=>((p.lat-clat)**2+(p.lng-clng)**2<(best.lat-clat)**2+(best.lng-clng)**2?p:best),pls[0]);
-    return {country:prov,nameCn:prov,label:zh?prov:(PROVINCE_EN[prov]||prov.toUpperCase()),lat:rep.lat,lng:rep.lng,name:rep.name,count:pls.length,year:provYear.get(prov)||null};
+    return {country:prov,nameCn:prov,label:lang==='tw'?toTW(prov):(zh?prov:(PROVINCE_EN[prov]||prov.toUpperCase())),lat:rep.lat,lng:rep.lng,name:rep.name,count:pls.length,year:provYear.get(prov)||null};
   });
   const visitedProvinces=new Set(provinceMap.keys());
   const chinaSelected=selected.filter(t=>CHINA_UNIT_COUNTRIES.includes(t.country));
@@ -917,8 +1117,9 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale){
   }
   function statsLine(){
     if(zh){
-      if(china) return `${chinaSelected.length} 段旅程  ·  ${chinaPlacesList.length} 个地点  ·  ${provinceUnits.length} 个省份/地区  ·  ${years.length} 年`;
-      return `${selected.length} 段旅程  ·  ${places.length} 个地点  ·  ${countryMap.size} 个国家/地区  ·  ${years.length} 年`;
+      const line=china?`${chinaSelected.length} 段旅程  ·  ${chinaPlacesList.length} 个地点  ·  ${provinceUnits.length} 个省份/地区  ·  ${years.length} 年`
+        :`${selected.length} 段旅程  ·  ${places.length} 个地点  ·  ${countryMap.size} 个国家/地区  ·  ${years.length} 年`;
+      return lang==='tw'?toTW(line):line;
     }
     if(china) return `${chinaSelected.length} TRIPS  ·  ${chinaPlacesList.length} PLACES  ·  ${provinceUnits.length} PROVINCES & REGIONS  ·  ${years.length} ${years.length===1?'YEAR':'YEARS'}`;
     return `${selected.length} TRIPS  ·  ${places.length} PLACES  ·  ${countryMap.size} COUNTRIES & REGIONS  ·  ${years.length} ${years.length===1?'YEAR':'YEARS'}`;
@@ -1135,7 +1336,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale){
   }
 
   /* ===== 样式 3/4 共用：主要地点、星标 ===== */
-  const COUNTRY_EN={'中国':'CHINA','香港':'HONG KONG','澳门':'MACAU','台湾':'TAIWAN','日本':'JAPAN','韩国':'SOUTH KOREA','泰国':'THAILAND','新加坡':'SINGAPORE','马来西亚':'MALAYSIA','印尼':'INDONESIA','越南':'VIETNAM','埃及':'EGYPT','澳洲':'AUSTRALIA','澳大利亚':'AUSTRALIA','新西兰':'NEW ZEALAND','法国':'FRANCE','英国':'UNITED KINGDOM','美国':'UNITED STATES','加拿大':'CANADA','意大利':'ITALY','西班牙':'SPAIN','葡萄牙':'PORTUGAL','德国':'GERMANY','荷兰':'NETHERLANDS','瑞士':'SWITZERLAND','奥地利':'AUSTRIA','希腊':'GREECE','土耳其':'TURKEY','阿联酋':'UAE','卡塔尔':'QATAR','印度':'INDIA','尼泊尔':'NEPAL','斯里兰卡':'SRI LANKA','马尔代夫':'MALDIVES','菲律宾':'PHILIPPINES','柬埔寨':'CAMBODIA','老挝':'LAOS','缅甸':'MYANMAR','文莱':'BRUNEI','蒙古':'MONGOLIA','俄罗斯':'RUSSIA','冰岛':'ICELAND','爱尔兰':'IRELAND','挪威':'NORWAY','瑞典':'SWEDEN','芬兰':'FINLAND','丹麦':'DENMARK','捷克':'CZECHIA','匈牙利':'HUNGARY','波兰':'POLAND','克罗地亚':'CROATIA','摩洛哥':'MOROCCO','南非':'SOUTH AFRICA','肯尼亚':'KENYA','坦桑尼亚':'TANZANIA','墨西哥':'MEXICO','巴西':'BRAZIL','阿根廷':'ARGENTINA','智利':'CHILE','秘鲁':'PERU','斐济':'FIJI'};
+  const COUNTRY_EN=SHARE_COUNTRY_EN;
   function majorPoints(){
     /* 国际版每国一个代表点；中国版每省一个代表点（provinceUnits） */
     if(china) return provinceUnits;
@@ -1144,7 +1345,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale){
       const clng=pls.reduce((s,p)=>s+p.lng,0)/pls.length;
       let best=pls[0],bd=1e18;
       pls.forEach(p=>{ const d=(p.lat-clat)**2+(p.lng-clng)**2; if(d<bd){bd=d;best=p;} });
-      return {country,nameCn:country,label:zh?country:(COUNTRY_EN[country]||country.toUpperCase()),lat:best.lat,lng:best.lng,name:best.name,count:pls.length};
+      return {country,nameCn:country,label:lang==='tw'?toTW(country):(zh?country:(COUNTRY_EN[country]||country.toUpperCase())),lat:best.lat,lng:best.lng,name:best.name,count:pls.length};
     });
   }
   function drawStar(x,y,r,color){
@@ -1392,7 +1593,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale){
     const stampData=(china
       ? provinceUnits.map(u=>({country:u.country,label:u.label,year:u.year,count:u.count}))
       : [...countryMap.entries()].map(([country,pls])=>({
-          country,label:zh?country:(COUNTRY_EN[country]||country.toUpperCase()),
+          country,label:lang==='tw'?toTW(country):(zh?country:(COUNTRY_EN[country]||country.toUpperCase())),
           year:Math.min(...selected.filter(t=>t.country===country).map(t=>t.y)),
           count:pls.length
         }))).sort((a,b)=>(a.year||9999)-(b.year||9999));
@@ -1969,17 +2170,31 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale){
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
   a.href=url;
-  a.download=`travel-log-${china?'china-':''}${style}-${lang}-${activeYear==='all'?'all-years':activeYear}.png`;
+  a.download=`travel-log-${china?'china-':''}${style}-${lang}-${yearFileLabel}.png`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 /* 样式预览缩略图缓存：用用户自己的数据实时渲染，随语言/范围/年份更新 */
 const sharePreviewCache=new Map();
-/* 样式选择菜单：三级选择 语言（中文/English）→ 范围（国际版/中国版）→ 样式，默认中文+国际 */
+/* 样式选择菜单：四级选择 语言（EN/简体/繁体）→ 范围（国际版/中国版）→ 年份（全部/多选）→ 样式，默认中文+国际+当前页面年份 */
 function openShareStyleMenu(){
   const old=document.getElementById('share-style-menu');
   if(old) old.remove();
-  let lang='zh', scope='world', selectedStyle='minimal';
+  let lang=(typeof UI_LANG!=='undefined'?UI_LANG:'zh'), scope='world', selectedStyle='minimal';
+  /* 年份多选状态：null=全部；打开菜单时先跟随页面当前年份筛选，之后在菜单里自由改 */
+  let selectedYears=(typeof activeYear!=='undefined'&&activeYear!=='all')?new Set([Number(activeYear)]):null;
+  let previewRun=0;
+  const CHINA_SCOPE_COUNTRIES=['中国','香港','澳门','台湾'];
+  const yearsForScope=()=>[...new Set(TRIPS
+    .filter(t=>scope!=='china'||CHINA_SCOPE_COUNTRIES.includes(t.country))
+    .map(t=>Number(t.y)).filter(Number.isFinite))].sort((a,b)=>a-b);
+  const pruneYearsForScope=()=>{
+    if(!selectedYears) return;
+    const avail=new Set(yearsForScope());
+    selectedYears=new Set([...selectedYears].filter(y=>avail.has(y)));
+    if(!selectedYears.size||selectedYears.size===avail.size) selectedYears=null;
+  };
+  pruneYearsForScope();
   const overlay=document.createElement('div');
   overlay.id='share-style-menu';
   const isMobile=window.matchMedia('(max-width:760px)').matches;
@@ -1992,7 +2207,7 @@ function openShareStyleMenu(){
   overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
   document.body.appendChild(overlay);
   function render(){
-    const zh=lang==='zh';
+    const zh=lang!=='en';
     card.innerHTML='';
     const titleRow=document.createElement('div');
     titleRow.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;';
@@ -2006,7 +2221,7 @@ function openShareStyleMenu(){
     titleRow.appendChild(title); titleRow.appendChild(closeBtn);
     card.appendChild(titleRow);
     const sub=document.createElement('div');
-    sub.textContent=zh?'2160 × 2880 PNG，跟随当前年份筛选，选好样式后点「生成」':'2160 × 2880 PNG, follows the current year filter. Pick a style, then tap Generate.';
+    sub.textContent=zh?'2160 × 2880 PNG，可选全部、单年或多个年份，选好后点「生成」':'2160 × 2880 PNG. Choose all years, one year, or several years, then tap Generate.';
     sub.style.cssText='font-size:12.5px;color:#8A8378;margin-bottom:6px;';
     card.appendChild(sub);
     const head=(text)=>{
@@ -2032,15 +2247,50 @@ function openShareStyleMenu(){
     };
     /* 第一级：语言 */
     head(zh?'1 · 语言':'1 · LANGUAGE');
-    toggleRow([{value:'zh',label:'中文'},{value:'en',label:'English'}],lang,v=>{lang=v;},'lang');
+    toggleRow([{value:'en',label:'English'},{value:'zh',label:'简体'},{value:'tw',label:'繁體'}],lang,v=>{lang=v;},'lang');
     /* 第二级：范围 */
     head(zh?'2 · 范围':'2 · SCOPE');
     toggleRow([
       {value:'world',label:zh?'国际版':'World'},
       {value:'china',label:zh?'中国版':'China'}
-    ],scope,v=>{scope=v;},'scope');
-    /* 第三级：样式 */
-    head(zh?'3 · 样式':'3 · STYLE');
+    ],scope,v=>{scope=v; pruneYearsForScope();},'scope');
+    /* 第三级：年份（全部 / 单年 / 多选任意组合，如 2024–2026 连续点三年） */
+    head(zh?'3 · 年份':'3 · YEARS');
+    const availYears=yearsForScope();
+    const yearRow=document.createElement('div');
+    yearRow.style.cssText='display:flex;flex-wrap:wrap;gap:8px;';
+    const yearChip=(label,value,active,onPick)=>{
+      const btn=document.createElement('button');
+      btn.type='button'; btn.textContent=label; btn.dataset.shareYear=value;
+      btn.setAttribute('aria-pressed',active?'true':'false');
+      btn.style.cssText='flex:0 1 auto;padding:'+(isMobile?'11px 14px':'9px 14px')+';min-height:44px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:14px;'
+        +(active?'border:1.5px solid #BC7557;background:#FBF0E8;color:#9A5636;font-weight:700;'
+                :'border:1px solid #E4DED2;background:#FBF8F1;color:#5A5348;font-weight:500;');
+      btn.onclick=()=>{ onPick(); render(); };
+      yearRow.appendChild(btn);
+    };
+    yearChip(zh?'全部':'All','all',!selectedYears,()=>{ selectedYears=null; });
+    availYears.forEach(y=>{
+      yearChip(String(y),String(y),!!selectedYears&&selectedYears.has(y),()=>{
+        if(!selectedYears){ selectedYears=new Set([y]); return; } /* 全部状态点某年 = 只选这一年 */
+        if(selectedYears.has(y)){
+          if(selectedYears.size===1) return; /* 至少保留一年 */
+          selectedYears.delete(y);
+        } else selectedYears.add(y);
+        if(selectedYears.size===availYears.length) selectedYears=null;
+      });
+    });
+    card.appendChild(yearRow);
+    const yearHint=document.createElement('div');
+    const pickedYears=selectedYears?[...selectedYears].sort((a,b)=>a-b):availYears;
+    const isRange=pickedYears.length>1&&pickedYears.every((y,i)=>i===0||y===pickedYears[i-1]+1);
+    const yearSummary=!selectedYears?(zh?`已选全部年份（${availYears.length} 年）`:`All years selected (${availYears.length})`)
+      :(isRange?`${pickedYears[0]}–${pickedYears[pickedYears.length-1]}`:pickedYears.join(zh?'、':', '));
+    yearHint.textContent=zh?`${yearSummary} · 点年份可多选`:`${yearSummary} · tap years to combine`;
+    yearHint.style.cssText='font-size:12px;color:#8A8378;margin-top:8px;';
+    card.appendChild(yearHint);
+    /* 第四级：样式 */
+    head(zh?'4 · 样式':'4 · STYLE');
     const grid=document.createElement('div');
     grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:12px;';
     card.appendChild(grid);
@@ -2074,31 +2324,78 @@ function openShareStyleMenu(){
       grid.appendChild(btn);
     });
     /* 依次实时渲染 6 张预览（用户自己的数据，270×360），结果缓存；切换语言/范围自动换图 */
+    const runId=++previewRun;
+    const yearKey=selectedYears?[...selectedYears].sort((a,b)=>a-b).join(','):'all';
+    const yearArg=selectedYears?[...selectedYears]:'all';
     (async()=>{
       for(const [styleId,img,ph] of previewImgs){
-        const key=[lang,scope,activeYear,styleId].join('|');
+        if(runId!==previewRun) return; /* 快速切换时放弃旧预览队列 */
+        const key=[lang,scope,yearKey,styleId].join('|');
         try{
           let url=sharePreviewCache.get(key);
           if(!url){
-            url=await exportShareImage(true,styleId,scope,lang,0.25);
+            url=await exportShareImage(true,styleId,scope,lang,0.25,yearArg);
             sharePreviewCache.set(key,url);
           }
           if(img.isConnected){ img.src=url; img.style.display='block'; if(ph) ph.remove(); }
         }catch(e){ if(ph&&ph.isConnected) ph.textContent=zh?'预览不可用':'Preview unavailable'; }
       }
     })();
+    /* 不做网站也可以：文字导出（随当前语言/范围/年份）/ HTML 导出（完整网站文件） */
+    const altBox=document.createElement('div');
+    altBox.style.cssText='margin-top:18px;padding:14px;border:1px solid #E4DED2;border-radius:12px;background:#FBF8F1;';
+    const altTitle=document.createElement('div');
+    altTitle.textContent=zh?'留一份记录':'Keep a copy';
+    altTitle.style.cssText='font-size:13.5px;font-weight:700;color:#23201C;margin-bottom:4px;';
+    altBox.appendChild(altTitle);
+    const altHint=document.createElement('div');
+    altHint.textContent=zh?'文字版可粘贴到备忘录；HTML 版是完整的地图网站文件。':'Text for your notes, or the full HTML map file.';
+    altHint.style.cssText='font-size:12px;line-height:1.55;color:#8A8378;margin-bottom:10px;';
+    altBox.appendChild(altHint);
+    const altRow=document.createElement('div');
+    altRow.style.cssText='display:flex;gap:10px;flex-wrap:wrap;';
+    const altBtn=(label,action)=>{
+      const b=document.createElement('button');
+      b.type='button'; b.textContent=label; b.dataset.action=action;
+      b.style.cssText='flex:1 1 150px;padding:12px 10px;min-height:48px;border:1px solid #BC7557;border-radius:12px;background:#fff;color:#9A5636;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;';
+      altRow.appendChild(b); return b;
+    };
+    const textBtn=altBtn(zh?'导出文字记录':'Export Text Records','text-export');
+    const htmlBtn=altBtn(zh?'HTML 导出':'Export HTML','html-export');
+    altBox.appendChild(altRow);
+    const altMsg=document.createElement('div');
+    altMsg.dataset.altMsg='true';
+    altMsg.style.cssText='font-size:12px;line-height:1.55;color:#8A8378;margin-top:8px;min-height:18px;';
+    altBox.appendChild(altMsg);
+    textBtn.onclick=async()=>{
+      textBtn.disabled=true;
+      try{
+        const r=await downloadTravelTextExport({lang,scope,years:selectedYears?[...selectedYears]:'all'});
+        altMsg.textContent=(lang==='tw'?toTW(r.copied?`已复制到剪贴板，并下载 ${r.filename}，可粘贴到备忘录。`:`已下载 ${r.filename}（剪贴板复制失败，可打开 txt 复制）。`):(r.copied?(zh?`已复制到剪贴板，并下载 ${r.filename}，可粘贴到备忘录。`:`Copied to clipboard and downloaded ${r.filename}.`):(zh?`已下载 ${r.filename}（剪贴板复制失败，可打开 txt 复制）。`:`Downloaded ${r.filename} (clipboard copy failed).`)));
+      }catch(e){ altMsg.textContent=(lang==='tw'?toTW(zh?'文字导出失败，请再试一次。':'Text export failed. Please try again.'):(zh?'文字导出失败，请再试一次。':'Text export failed. Please try again.')); }
+      finally{ textBtn.disabled=false; }
+    };
+    htmlBtn.onclick=async()=>{
+      htmlBtn.disabled=true;
+      try{
+        await downloadTravelHtml();
+        altMsg.textContent=(lang==='tw'?toTW(zh?'已下载 index.html，拖到你的 GitHub 仓库上传覆盖即可发布。':'Downloaded index.html. Upload it to your GitHub repo to publish.'):(zh?'已下载 index.html，拖到你的 GitHub 仓库上传覆盖即可发布。':'Downloaded index.html. Upload it to your GitHub repo to publish.'));
+      }catch(e){ altMsg.textContent=(lang==='tw'?toTW(zh?'HTML 导出失败：请在地图网址上操作（直接打开本地文件时浏览器不允许读取源码）。':'HTML export failed. Please use the map website URL instead of a local file.'):(zh?'HTML 导出失败：请在地图网址上操作（直接打开本地文件时浏览器不允许读取源码）。':'HTML export failed. Please use the map website URL instead of a local file.')); }
+      finally{ htmlBtn.disabled=false; }
+    };
+    card.appendChild(altBox);
     const generate=document.createElement('button');
     generate.type='button'; generate.dataset.action='generate';
     generate.textContent=zh?'生成':'Generate';
     generate.style.cssText='display:block;width:100%;padding:'+(isMobile?'17px':'14px')+';min-height:54px;margin-top:18px;border:none;border-radius:12px;background:#BC7557;color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;'+(isMobile?'position:fixed;left:16px;right:16px;width:auto;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;box-shadow:0 10px 26px rgba(188,117,87,.45);':'position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px rgba(255,255,255,.9),0 8px 20px rgba(188,117,87,.35);')+'';
     generate.onclick=async()=>{
-      const pickLang=lang, pickScope=scope, pickStyle=selectedStyle;
+      const pickLang=lang, pickScope=scope, pickStyle=selectedStyle, pickYears=selectedYears?[...selectedYears]:'all';
       overlay.remove();
       const shareBtn=document.getElementById('share-btn');
       const oldText=shareBtn?shareBtn.textContent:'';
-      if(shareBtn){ shareBtn.disabled=true; shareBtn.textContent=pickLang==='zh'?'生成中…':'Generating…'; }
-      try{ await exportShareImage(false,pickStyle,pickScope,pickLang); }
-      catch(e){ alert(pickLang==='zh'?'分享图生成失败，请再试一次。':'Failed to generate the image. Please try again.'); }
+      if(shareBtn){ shareBtn.disabled=true; shareBtn.textContent=pickLang==='en'?'Generating…':'生成中…'; }
+      try{ await exportShareImage(false,pickStyle,pickScope,pickLang,undefined,pickYears); }
+      catch(e){ alert(pickLang==='en'?'Failed to generate the image. Please try again.':(pickLang==='tw'?toTW('分享图生成失败，请再试一次。'):'分享图生成失败，请再试一次。')); }
       finally{ if(shareBtn){ shareBtn.disabled=false; shareBtn.textContent=oldText; } }
     };
     card.appendChild(generate);
@@ -2107,6 +2404,11 @@ function openShareStyleMenu(){
     cancel.style.cssText='display:block;width:100%;padding:13px;min-height:48px;margin-top:8px;border:none;border-radius:12px;background:transparent;color:#8A8378;font-size:14px;cursor:pointer;font-family:inherit;';
     cancel.onclick=()=>overlay.remove();
     card.appendChild(cancel);
+    if(lang==='tw'){
+      const walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
+      const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(n=>{ n.nodeValue=toTW(n.nodeValue); });
+    }
   }
   render();
 }
@@ -2114,6 +2416,9 @@ const shareBtn=document.getElementById('share-btn');
 if(shareBtn) shareBtn.addEventListener('click',openShareStyleMenu);
 window.exportShareImage=exportShareImage;
 window.openShareStyleMenu=openShareStyleMenu;
+window.buildTravelTextExport=buildTravelTextExport;
+window.downloadTravelTextExport=downloadTravelTextExport;
+window.downloadTravelHtml=downloadTravelHtml;
 </script>
 
 <script>
@@ -2150,7 +2455,7 @@ window.openShareStyleMenu=openShareStyleMenu;
   $('ed-title').value=MAP_TITLE;
   if(HOME){$('ed-home').value=HOME.name;$('ed-home-country').value=HOME.country;}
 
-  function msg(t){$('ed-msg').textContent=t;}
+  function msg(t){$('ed-msg').textContent=trMsg(t);}
   function saveLocal(){
     try{localStorage.setItem('travel-map-data-v3',JSON.stringify({title:MAP_TITLE,trips:TRIPS,home:HOME}));}catch(e){}
   }
@@ -2182,7 +2487,7 @@ window.openShareStyleMenu=openShareStyleMenu;
     editing=!editing;
     sidebarEl2.classList.toggle('editing',editing);
     sidebarEl2.classList.remove('hidden');
-    editBtn.textContent=editing?'✓ 完成编辑':'✎ 做我的地图';
+    editBtn.textContent=editing?tr('✓ 完成编辑','✓ Done'):tr('✎ 做我的地图','✎ Make my map');
     setTimeout(()=>map.invalidateSize(),60);
     if(editing)renderEditorList();
   });
@@ -2253,7 +2558,7 @@ window.openShareStyleMenu=openShareStyleMenu;
     const iso=isoByName(country);
     if(!iso){msg('国家没选对：在国家框里输入并从下拉列表里选一个。');return;}
     const trip={y:year,country,iso,region:$('ed-region').value.trim(),name,lat:picked.lat,lng:picked.lng,g:GROUP_BY_ISO[iso]||'world'};
-    if(editIndex>=0){TRIPS[editIndex]=trip;editIndex=-1;$('ed-add').textContent='添加这个地点';msg(`已更新「${name}」。`);}
+    if(editIndex>=0){TRIPS[editIndex]=trip;editIndex=-1;$('ed-add').textContent=tr('添加这个地点','Add this place');msg(`已更新「${name}」。`);}
     else{TRIPS.push(trip);msg(`已添加「${country} - ${name}」，可以继续添加下一个。`);}
     $('ed-name').value='';$('ed-region').value='';picked=null;pickedFor='';if(pickMarker){map.removeLayer(pickMarker);pickMarker=null;}
     renderAll();renderEditorList();saveLocal();
@@ -2262,8 +2567,8 @@ window.openShareStyleMenu=openShareStyleMenu;
   function renderEditorList(){
     const box=$('editor-list');
     const sorted=TRIPS.map((t,i)=>({t,i})).sort((a,b)=>b.t.y-a.t.y);
-    box.innerHTML=`<p class="hint">已添加 ${TRIPS.length} 段（点一行可修改，× 删除）</p>`+
-      sorted.map(({t,i})=>`<div class="ed-item" data-i="${i}"><span class="pin-dot" style="background:var(--${t.g})"></span><span>${t.y} · ${[t.country,t.region,t.name].filter(Boolean).join(' - ')}</span><span class="del" data-del="${i}">×</span></div>`).join('');
+    box.innerHTML=`<p class="hint">${trMsg(`已添加 ${TRIPS.length} 段（点一行可修改，× 删除）`)}</p>`+
+      sorted.map(({t,i})=>`<div class="ed-item" data-i="${i}"><span class="pin-dot" style="background:var(--${t.g})"></span><span>${t.y} · ${[countryLabel(t.country),regionLabel(t.region),placeNameLabel(t.name)].filter(Boolean).join(' - ')}</span><span class="del" data-del="${i}">×</span></div>`).join('');
     box.querySelectorAll('.ed-item').forEach(row=>{
       row.addEventListener('click',e=>{
         const i=+row.dataset.i;
@@ -2276,33 +2581,26 @@ window.openShareStyleMenu=openShareStyleMenu;
         $('ed-name').value=t.name;$('ed-region').value=t.region||'';$('ed-year').value=t.y;
         sel.value=t.country||nameByIso(t.iso)||'中国';
         setPicked(t.lat,t.lng,true);pickedFor=sel.value.trim()+'|'+t.name;
-        $('ed-add').textContent='保存修改';
+        $('ed-add').textContent=tr('保存修改','Save changes');
         msg(`正在修改「${t.name}」，改完点「保存修改」。`);
       });
     });
   }
 
   $('ed-blank').addEventListener('click',()=>{
-    if(!confirm('清空全部地点，从空白开始做你的地图？'))return;
+    if(!confirm(tr('清空全部地点，从空白开始做你的地图？','Clear all places and start blank?')))return;
     applyData({title:'我的 Travel Log',trips:[]},'已清空。现在添加你的第一个地点吧。');
+  });
+  $('ed-text-export').addEventListener('click',async()=>{
+    try{
+      const r=await downloadTravelTextExport({lang:UI_LANG,scope:'world',years:'all'});
+      msg(r.copied?`文字记录已复制到剪贴板，并下载 ${r.filename}，可粘贴到备忘录。`:`已下载 ${r.filename}（剪贴板复制失败，可打开 txt 复制）。`);
+    }catch(e){msg('文字导出失败，请再试一次。');}
   });
   $('ed-download').addEventListener('click',async()=>{
     msg('正在生成 index.html…');
     try{
-      const res=await fetch(location.href.split('#')[0],{cache:'no-store'});
-      if(!res.ok)throw new Error('fetch failed');
-      let html=await res.text();
-      const esc=(v,pretty)=>JSON.stringify(v,null,pretty?2:undefined).replace(/</g,'\\u003c');
-      const swap=(re,code)=>{if(!re.test(html))throw new Error('data pattern missing');html=html.replace(re,()=>code);};
-      swap(/^let TRIPS = [\s\S]*?\];$/m,'let TRIPS = '+esc(TRIPS,true)+';');
-      swap(/^let HOME = .*;$/m,'let HOME = '+esc(HOME)+';');
-      swap(/^let MAP_TITLE = .*;$/m,'let MAP_TITLE = '+esc(MAP_TITLE)+';');
-      const titleHtml=String(MAP_TITLE).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      html=html.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+titleHtml+'</title>');
-      html=html.replace(/<h1 id="map-title">[\s\S]*?<\/h1>/,()=>'<h1 id="map-title">'+titleHtml+'</h1>');
-      const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
-      const a=document.createElement('a');a.href=url;a.download='index.html';document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      await downloadTravelHtml();
       msg('已下载 index.html。打开你的 GitHub 仓库，点 Add file → Upload files，把这个文件拖进去覆盖同名文件并提交，等约 1 分钟刷新你的地图网址即可。');
     }catch(e){msg('生成失败（直接打开本地文件时浏览器不允许读取页面源码）。请在你的地图网址上操作，或用下面的「复制数据代码」备选方式发布。');}
   });
@@ -2311,6 +2609,8 @@ window.openShareStyleMenu=openShareStyleMenu;
     try{await navigator.clipboard.writeText(code);msg('数据代码已复制。打开你 GitHub 仓库的 index.html，点铅笔编辑，把原来的 let TRIPS = [...]、let HOME = ... 和 let MAP_TITLE = ... 三段替换成粘贴内容，提交即可。');}
     catch(e){prompt('复制这段数据代码，替换 index.html 里的 TRIPS、HOME 和 MAP_TITLE：',code);}
   });
+  window.__renderEditorList=renderEditorList;
+  $('ed-add').textContent=tr('添加这个地点','Add this place');
   renderEditorList();
 })();
 </script>

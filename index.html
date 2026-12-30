@@ -56,7 +56,7 @@
   #editor .msg{font-size:12px;color:var(--sea);margin-top:10px;min-height:16px;line-height:1.6;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&family=Montserrat:wght@800&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#FFFFFF;
@@ -93,10 +93,10 @@
   }
   .title-row{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}
   h1{
-    font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;
-    font-weight:700;
+    font-family:'Montserrat','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+    font-weight:800;
     font-style:normal;
-    font-size:26px;
+    font-size:30px;
     margin:0;
     letter-spacing:0.3px;
     color:var(--text);
@@ -262,7 +262,7 @@
     #app{height:auto;min-height:100dvh;}
     header{margin:10px 10px 0;padding:15px 16px 13px;gap:7px;border-radius:18px;}
     .title-row{width:100%;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:nowrap;}
-    h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     .subtitle{font-size:9.5px;letter-spacing:1.6px;white-space:nowrap;}
     .stats{display:flex;flex-wrap:nowrap;align-items:baseline;gap:11px;width:100%;overflow:hidden;}
     .stat{display:flex;flex-direction:row;align-items:baseline;gap:3px;font-size:10px;letter-spacing:0;white-space:nowrap;color:var(--text-soft);}
@@ -973,7 +973,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   try{
     await Promise.all([
       document.fonts.load('600 46px Caveat','my travel footprint'),
-      document.fonts.load('500 60px "Microsoft YaHei"','Travel Log'),
+      document.fonts.load('800 60px Montserrat','Travel Log'),
       document.fonts.load('800 96px Poppins','88')
     ]);
     await document.fonts.ready;
@@ -987,7 +987,8 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   const TERRA='#BC7557';
   const SANS='Inter,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif';
   const SERIF='Fraunces,Georgia,"Noto Serif CJK SC",serif';
-  const TITLE_FONT='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
+  const TITLE_FONT='Montserrat,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  const TITLE_WEIGHT=800;
   const HAND_EN='Caveat,cursive';
   const setTracking=px=>{ try{ ctx.letterSpacing=px+'px'; }catch(e){} };
   let seed=20261229;
@@ -1109,7 +1110,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   }
 
 
-  /* 大字版共用：大数字放在 Travel Log 标题正下方，只留国家/省份 & 地点（无口号、无旅程数、无名单），配色由各样式传入 */
+  /* 大字版共用：只留国家/省份 & 地点（无口号、无旅程数），配色由各样式传入；撞色/路线顺序：标题 → 大数字 → 地图 → 名单，章/邮票大数字也在标题下方 */
   function drawBigStatsHeader(o){
     const majors=majorPoints();
     const x=o.x,w=o.width;
@@ -1142,21 +1143,44 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       ctx.textAlign='left'; setTracking(0);
     }
     /* 只留国家/省份 & 地点大字，不显示旅程数 */
-    /* 不列具体国家/省份名单，只留标题下方的大数字 */
   }
+  /* 撞色/路线专用：地图下方列具体国家/省份名单（章/邮票不列）；顺序：标题 → 大数字 → 地图 → 名单；名单小字常规字重 */
+  function drawPlaceListBelowMap(o){
+    const names=majorPoints().map(m=>m.label).filter(Boolean);
+    if(!names.length) return;
+    const sep=' · ';
+    let fontSize=zh?26:21, lines=[];
+    const wrap=()=>{
+      ctx.font=`400 ${fontSize}px ${SANS}`; setTracking(zh?1:1.2);
+      lines=[]; let line='';
+      names.forEach(name=>{
+        const cand=line?line+sep+name:name;
+        if(line&&ctx.measureText(cand).width>o.width){ lines.push(line); line=name; }
+        else line=cand;
+      });
+      if(line) lines.push(line);
+    };
+    wrap();
+    while(lines.length>3&&fontSize>19){ fontSize-=2; wrap(); }
+    const lineH=Math.min(fontSize*1.55, lines.length>1?o.maxHeight/(lines.length-0.35):fontSize*1.55);
+    const firstBaseline=o.top+(o.maxHeight-(lines.length-1)*lineH)/2+fontSize*0.36;
+    ctx.fillStyle=o.color; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    ctx.font=`400 ${fontSize}px ${SANS}`; setTracking(zh?1:1.2);
+    lines.forEach((line,i)=>ctx.fillText(line,W/2,firstBaseline+i*lineH));
+    setTracking(0); ctx.textAlign='left';
+  }
+
 
   /* ================= 样式 1：撞色海报 ================= */
   function drawPoster(){
     const GREEN='#57C90D',BLACK='#0A0A0A',YELLOW='#FFD400';
     ctx.fillStyle=BLACK; ctx.fillRect(0,0,W,H);
     ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-    ctx.fillStyle='#FFFFFF'; ctx.font=`500 46px ${TITLE_FONT}`; setTracking(0);
-    ctx.fillText(shareTitle,62,120);
-    /* 大数字：标题正下方 */
-    drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:'#FFFFFF',soft:'rgba(255,255,255,.7)',accent:GREEN});
+    ctx.fillStyle='#FFFFFF'; ctx.font=`${TITLE_WEIGHT} 56px ${TITLE_FONT}`; setTracking(0);
+    ctx.fillText(shareTitle,62,124);
     /* 外框 + 地图框（撞色/路线加框，章/邮票无框） */
     ctx.strokeStyle=GREEN; ctx.lineWidth=3; ctx.strokeRect(18,18,W-36,H-36);
-    const fx=40,fy=284,fw=W-80,fh=H-284-40; /* 字与图间距拉大 */
+    const fx=40,fy=284,fw=W-80,fh=900; /* 顺序：Travel Log → 大数字 → 地图 → 具体地名名单 */
     drawMap(fx,fy,fw,fh,{
       mapBg:'#F2F0EA',visitedFill:'#A9A9A9',visitedStroke:'#7A7A7A',
       unvisitedFill:'#E4E2DC',unvisitedStroke:'rgba(120,120,120,.5)',
@@ -1180,6 +1204,10 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       ctx.beginPath(); ctx.arc(0,1,4,0,Math.PI*2); ctx.fillStyle='#111111'; ctx.fill();
       ctx.restore();
     });
+    /* 大数字：标题正下方 */
+    drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:'#FFFFFF',soft:'rgba(255,255,255,.7)',accent:GREEN});
+    /* 具体国家/省份名单：地图下方、框内 */
+    drawPlaceListBelowMap({width:W-140,top:1204,maxHeight:186,color:'rgba(255,255,255,.92)'});
   }
 
   /* ===== 路线等共用：主要地点标签 ===== */
@@ -1253,14 +1281,12 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.font=`500 20px ${SANS}`; setTracking(7);
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
-    ctx.fillStyle=INK; ctx.font=`500 46px ${TITLE_FONT}`;
-    ctx.fillText(shareTitle,62,120);
-    /* 大数字：标题正下方 */
-    drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:SOFT,accent:BROWN});
+    ctx.fillStyle=INK; ctx.font=`${TITLE_WEIGHT} 56px ${TITLE_FONT}`;
+    ctx.fillText(shareTitle,62,124);
     /* 外框 + 地图框（撞色/路线加框，章/邮票无框） */
     ctx.strokeStyle=BROWN; ctx.lineWidth=2.5; ctx.strokeRect(28,28,W-56,H-56);
     ctx.strokeStyle='rgba(107,58,38,.45)'; ctx.lineWidth=1; ctx.strokeRect(36,36,W-72,H-72);
-    const mapX=56,mapY=316,mapW=W-112,mapH=H-316-56; /* 字与图间距拉大 */
+    const mapX=56,mapY=284,mapW=W-112,mapH=900; /* 顺序：Travel Log → 大数字 → 地图 → 具体地名名单（与撞色同高对齐） */
     const {project}=drawMap(mapX,mapY,mapW,mapH,{
       mapBg:null,visitedFill:'rgba(107,58,38,.07)',visitedStroke:'rgba(120,105,85,.42)',
       unvisitedFill:null,unvisitedStroke:'rgba(120,105,85,.3)',
@@ -1312,6 +1338,10 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     drawHomeMark(project,BROWN);
     labelMajors(pts,majors,BROWN,18,false,{minX:mapX+16,maxX:mapX+mapW-16,minY:mapY+28,maxY:mapY+mapH-28});
     ctx.strokeStyle=BROWN; ctx.lineWidth=2; ctx.strokeRect(mapX,mapY,mapW,mapH);
+    /* 大数字：标题正下方（与撞色同基线） */
+    drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:SOFT,accent:BROWN});
+    /* 具体国家/省份名单：地图下方、框内 */
+    drawPlaceListBelowMap({width:W-140,top:1204,maxHeight:186,color:BROWN});
   }
 
   /* ================= 样式 3：护照章 · 整齐 ================= */
@@ -1338,8 +1368,8 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.fillStyle=SOFT; ctx.font=`600 20px ${SANS}`; setTracking(7);
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
-    ctx.fillStyle=INK; ctx.font=`500 50px ${TITLE_FONT}`;
-    ctx.fillText(shareTitle,62,120);
+    ctx.fillStyle=INK; ctx.font=`${TITLE_WEIGHT} 56px ${TITLE_FONT}`;
+    ctx.fillText(shareTitle,62,124);
     setTracking(0);
     /* 大数字：标题正下方 */
     drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:SOFT,accent:INK}); /* & 用深色，不用红色 */
@@ -2172,8 +2202,8 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.font=`600 20px ${SANS}`; setTracking(6);
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
-    ctx.font=`500 46px ${TITLE_FONT}`;
-    ctx.fillText(shareTitle,62,120);
+    ctx.font=`${TITLE_WEIGHT} 56px ${TITLE_FONT}`;
+    ctx.fillText(shareTitle,62,124);
     /* 大数字：标题正下方 */
     drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:'rgba(42,46,43,.62)',accent:'#47685A'});
   }

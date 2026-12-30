@@ -6,7 +6,7 @@
 
 1. 点右上角 **Use this template**，创建你自己的仓库（仓库名随意，例如 `travel-map`）。
 2. 打开仓库的 **Settings → Pages**，Source 选 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)`，保存。
-3. 等约 1 分钟，打开 `https://<你的用户名>.github.io/<仓库名>/`，就是你的地图（初始是示例数据）。
+3. 等一分钟，在 Settings → Pages 里点开你的网址即可，就是你的地图（初始是示例数据）。
 4. 点 **「✎ 编辑」**：改标题、设置「我的家」、清空示例，逐个添加你去过的地点（先选国家，再填城市搜索定位，填年份添加）。
 5. 编辑会自动保存在浏览器里；想发布更新，点 **「⤓ 导出」→「导出 HTML」** 下载 `index.html`，到你的 GitHub 仓库 **Add file → Upload files** 上传覆盖同名文件，等约 1 分钟刷新即可。
 

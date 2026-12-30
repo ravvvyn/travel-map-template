@@ -322,7 +322,7 @@
         <span id="search-clear" data-zh="清除 ✕" data-en="Clear ✕">清除 ✕</span>
       </div>
       <button id="share-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-zh="⤓ 导出" data-en="⤓ Export">⤓ 导出</button>
-      <button id="edit-btn" type="button">✎ 做我的地图</button>
+      <button id="edit-btn" type="button">✎ 编辑</button>
       <div id="lang-switch" role="group" aria-label="Language"><button class="lang-btn" type="button" data-lang="en">EN</button><button class="lang-btn" type="button" data-lang="zh">简</button><button class="lang-btn" type="button" data-lang="tw">繁</button></div>
       <button id="search-toggle" type="button" aria-label="搜索地点" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg></button>
     </div>
@@ -333,7 +333,7 @@
       <div id="timeline"></div>
       <div id="sidebar-list"></div>
       <div id="editor">
-        <h2 data-zh="做我的地图" data-en="Make my map">做我的地图</h2>
+        <h2 data-zh="编辑" data-en="Edit">编辑</h2>
         <p class="hint" data-zh="填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完回主界面点「导出」→「导出 HTML」，把下载的 index.html 拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。" data-en="Add places you have visited and the map updates live. Changes are saved in this browser. When done, use Export → Export HTML on the main screen, then upload index.html to your GitHub repo to publish.">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完回主界面点「导出」→「导出 HTML」，把下载的 index.html 拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。</p>
         <label data-zh="地图标题" data-en="Map title">地图标题</label>
         <input type="text" id="ed-title" placeholder="例如：小明的 Travel Log" data-ph-zh="例如：小明的 Travel Log" data-ph-en="e.g. My Travel Log">
@@ -353,8 +353,6 @@
         </div>
         <button class="btn primary" id="ed-add" type="button">添加这个地点</button>
         <button class="btn" id="ed-blank" type="button" data-zh="从空白开始（清空全部）" data-en="Start blank (clear all)">从空白开始（清空全部）</button>
-        <button class="btn" id="ed-restore" type="button" data-zh="恢复默认数据" data-en="Restore default data">恢复默认数据</button>
-        <p class="hint" data-zh="清掉这台设备浏览器里保存的修改，回到网站自带的数据（例如示例数据把你的覆盖了时用）。" data-en="Clear changes saved in this browser and go back to the site's built-in data.">清掉这台设备浏览器里保存的修改，回到网站自带的数据（例如示例数据把你的覆盖了时用）。</p>
         <p class="msg" id="ed-msg"></p>
         <div id="editor-list"></div>
       </div>
@@ -402,7 +400,7 @@ function regionLabel(name){ if(!name)return ''; const p=String(name).split('·')
 function trMsg(s){
   if(UI_LANG==='tw') return toTW(s);
   if(UI_LANG!=='en') return s;
-  const exact={'先填城市，再搜索定位。':'Enter a city first, then search.','正在搜索定位…':'Searching…','没搜到这个地点，换个写法试试，例如加上国家名：京都 日本。':'Place not found. Try adding the country, e.g. Kyoto Japan.','定位服务连不上（国内可能受限），稍后再试，或换个网络。':'Location service unavailable. Try again later.','定位服务连不上（国内可能受限），稍后再试。':'Location service unavailable. Try again later.','先填你家的城市。':'Enter your home city first.','家的国家没选对：在国家框里输入并从下拉列表里选一个。':'Pick the home country from the dropdown.','没搜到这个城市，换个写法试试。':'City not found. Try another spelling.','请填写城市。':'Enter a city.','请先点「搜索定位」获取这个城市的坐标。':'Tap “Search” first to locate this city.','请填写年份。':'Enter a year.','国家没选对：在国家框里输入并从下拉列表里选一个。':'Pick a country from the dropdown.','文字导出失败，请再试一次。':'Text export failed. Please try again.','正在生成 index.html…':'Generating index.html…','已清空。现在添加你的第一个地点吧。':'Cleared. Add your first place.','已恢复网站自带数据。':'Restored the site built-in data.'};
+  const exact={'先填城市，再搜索定位。':'Enter a city first, then search.','正在搜索定位…':'Searching…','没搜到这个地点，换个写法试试，例如加上国家名：京都 日本。':'Place not found. Try adding the country, e.g. Kyoto Japan.','定位服务连不上（国内可能受限），稍后再试，或换个网络。':'Location service unavailable. Try again later.','定位服务连不上（国内可能受限），稍后再试。':'Location service unavailable. Try again later.','先填你家的城市。':'Enter your home city first.','家的国家没选对：在国家框里输入并从下拉列表里选一个。':'Pick the home country from the dropdown.','没搜到这个城市，换个写法试试。':'City not found. Try another spelling.','请填写城市。':'Enter a city.','请先点「搜索定位」获取这个城市的坐标。':'Tap “Search” first to locate this city.','请填写年份。':'Enter a year.','国家没选对：在国家框里输入并从下拉列表里选一个。':'Pick a country from the dropdown.','文字导出失败，请再试一次。':'Text export failed. Please try again.','正在生成 index.html…':'Generating index.html…','已清空。现在添加你的第一个地点吧。':'Cleared. Add your first place.'};
   if(exact[s]) return exact[s];
   let m;
   if(m=s.match(/^已定位，确认国家和年份后点「添加这个地点」。$/)) return 'Located. Check country and year, then tap “Add this place”.';
@@ -428,7 +426,7 @@ function applyStaticLang(){
   const addBtn=document.getElementById('ed-add');
   if(addBtn){ const saving=/保存|Save/.test(addBtn.textContent); addBtn.textContent=saving?tr('保存修改','Save changes'):tr('添加这个地点','Add this place'); }
   const eb=document.getElementById('edit-btn');
-  if(eb){ const editing=document.getElementById('sidebar').classList.contains('editing'); eb.textContent=editing?tr('✓ 完成编辑','✓ Done'):tr('✎ 做我的地图','✎ Make my map'); }
+  if(eb){ const editing=document.getElementById('sidebar').classList.contains('editing'); eb.textContent=editing?tr('✓ 完成编辑','✓ Done'):tr('✎ 编辑','✎ Edit'); }
 }
 function renderLegend(){
   document.getElementById('legend').innerHTML=Object.entries(GROUP_LABEL).filter(([g])=>g!=='world').map(([g,label])=>
@@ -2442,7 +2440,7 @@ window.downloadTravelHtml=downloadTravelHtml;
 </script>
 
 <script>
-/* ============ 编辑器：做我的地图 ============ */
+/* ============ 编辑器：编辑 ============ */
 (function(){
   const DEFAULT_TRIPS=JSON.parse(JSON.stringify(TRIPS));
   const DEFAULT_TITLE=MAP_TITLE;
@@ -2507,7 +2505,7 @@ window.downloadTravelHtml=downloadTravelHtml;
     editing=!editing;
     sidebarEl2.classList.toggle('editing',editing);
     sidebarEl2.classList.remove('hidden');
-    editBtn.textContent=editing?tr('✓ 完成编辑','✓ Done'):tr('✎ 做我的地图','✎ Make my map');
+    editBtn.textContent=editing?tr('✓ 完成编辑','✓ Done'):tr('✎ 编辑','✎ Edit');
     setTimeout(()=>map.invalidateSize(),60);
     if(editing)renderEditorList();
   });
@@ -2610,13 +2608,6 @@ window.downloadTravelHtml=downloadTravelHtml;
   $('ed-blank').addEventListener('click',()=>{
     if(!confirm(tr('清空全部地点，从空白开始做你的地图？','Clear all places and start blank?')))return;
     applyData({title:'我的 Travel Log',trips:[]},'已清空。现在添加你的第一个地点吧。');
-  });
-  $('ed-restore').addEventListener('click',()=>{
-    if(!confirm(tr('恢复网站自带数据？这台设备浏览器里保存的修改会被清掉。','Restore the site built-in data? Changes saved in this browser will be cleared.')))return;
-    try{localStorage.removeItem('travel-map-data-v3');}catch(e){}
-    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
-    $('ed-home').value=''; $('ed-home-country').value='';
-    applyData(JSON.parse(JSON.stringify(DEFAULT_DATA)),'已恢复网站自带数据。');
   });
   window.__renderEditorList=renderEditorList;
   $('ed-add').textContent=tr('添加这个地点','Add this place');

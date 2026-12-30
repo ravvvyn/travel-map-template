@@ -23,6 +23,15 @@
   #share-btn{margin-left:12px;padding:9px 16px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;}
   #share-btn:hover:not(:disabled){background:var(--accent);color:#fff;}
   #share-btn:disabled{opacity:.6;cursor:wait;}
+  #export-menu{position:fixed;z-index:10000;width:min(320px,calc(100vw - 24px));padding:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(35,32,28,.22);font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;box-sizing:border-box;}
+  #export-menu[hidden]{display:none;}
+  .export-option{display:block;width:100%;padding:12px 14px;border:none;border-radius:12px;background:transparent;color:var(--text);text-align:left;cursor:pointer;font-family:inherit;box-sizing:border-box;}
+  .export-option:hover:not(:disabled),.export-option:focus-visible:not(:disabled){background:#FBF0E8;outline:none;}
+  .export-option:disabled{opacity:.55;cursor:wait;}
+  .export-option b{display:block;font-size:14.5px;line-height:1.35;color:#9A5636;}
+  .export-option span{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:var(--text-soft);}
+  #export-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10001;max-width:min(520px,calc(100vw - 32px));padding:12px 16px;border-radius:999px;background:#23201C;color:#fff;box-shadow:0 12px 34px rgba(35,32,28,.28);font-size:13px;line-height:1.5;text-align:center;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;box-sizing:border-box;}
+  #export-toast[hidden]{display:none;}
   #editor{display:none;padding:18px;overflow-y:auto;}
   #sidebar.editing #editor{display:block;}
   #sidebar.editing #timeline,#sidebar.editing #sidebar-list{display:none;}
@@ -312,7 +321,7 @@
         <input id="search" type="text" placeholder="搜索地名 · 省份 · 国家…" data-ph-zh="搜索地名 · 省份 · 国家…" data-ph-en="Search places · provinces · countries…">
         <span id="search-clear" data-zh="清除 ✕" data-en="Clear ✕">清除 ✕</span>
       </div>
-      <button id="share-btn" type="button" data-zh="⤓ 导出分享图" data-en="⤓ Export image">⤓ 导出分享图</button>
+      <button id="share-btn" type="button" aria-haspopup="menu" aria-expanded="false" data-zh="⤓ 导出" data-en="⤓ Export">⤓ 导出</button>
       <button id="edit-btn" type="button">✎ 做我的地图</button>
       <div id="lang-switch" role="group" aria-label="Language"><button class="lang-btn" type="button" data-lang="en">EN</button><button class="lang-btn" type="button" data-lang="zh">简</button><button class="lang-btn" type="button" data-lang="tw">繁</button></div>
       <button id="search-toggle" type="button" aria-label="搜索地点" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg></button>
@@ -325,7 +334,7 @@
       <div id="sidebar-list"></div>
       <div id="editor">
         <h2 data-zh="做我的地图" data-en="Make my map">做我的地图</h2>
-        <p class="hint" data-zh="填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「下载 index.html」，把下载的文件拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。" data-en="Add places you have visited and the map updates live. Changes are saved in this browser. When done, download index.html and upload it to your GitHub repo to publish.">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完点「下载 index.html」，把下载的文件拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。</p>
+        <p class="hint" data-zh="填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完回主界面点「导出」→「导出 HTML」，把下载的 index.html 拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。" data-en="Add places you have visited and the map updates live. Changes are saved in this browser. When done, use Export → Export HTML on the main screen, then upload index.html to your GitHub repo to publish.">填写你去过的地方，地图会实时生成。改动自动保存在这台设备的浏览器里；改完回主界面点「导出」→「导出 HTML」，把下载的 index.html 拖到你的 GitHub 仓库页面上传、覆盖同名文件，等约 1 分钟刷新你的地图网址即可发布。</p>
         <label data-zh="地图标题" data-en="Map title">地图标题</label>
         <input type="text" id="ed-title" placeholder="例如：小明的 Travel Log" data-ph-zh="例如：小明的 Travel Log" data-ph-en="e.g. My Travel Log">
         <label data-zh="我的家" data-en="Home">我的家</label>
@@ -344,11 +353,6 @@
         </div>
         <button class="btn primary" id="ed-add" type="button">添加这个地点</button>
         <button class="btn" id="ed-blank" type="button" data-zh="从空白开始（清空全部）" data-en="Start blank (clear all)">从空白开始（清空全部）</button>
-        <button class="btn" id="ed-text-export" type="button" data-zh="导出文字记录（全部年份）" data-en="Export text records (all years)">导出文字记录（全部年份）</button>
-        <p class="hint" data-zh="留一份记录：纯文本，可粘贴到备忘录。" data-en="Keep a copy: plain text for your notes.">留一份记录：纯文本，可粘贴到备忘录。</p>
-        <button class="btn primary" id="ed-download" type="button" data-zh="⤓ HTML 导出：下载 index.html（发布到 GitHub 用）" data-en="⤓ Export HTML: download index.html">⤓ HTML 导出：下载 index.html（发布到 GitHub 用）</button>
-        <p class="hint" data-zh="发布方法：打开你的 GitHub 仓库 → Add file → Upload files → 拖入刚下载的 index.html 覆盖同名文件 → 提交，等约 1 分钟刷新即可。" data-en="To publish: open your GitHub repo → Add file → Upload files → drop in index.html → commit, then refresh in about a minute.">发布方法：打开你的 GitHub 仓库 → Add file → Upload files → 拖入刚下载的 index.html 覆盖同名文件 → 提交，等约 1 分钟刷新即可。</p>
-        <button class="btn" id="ed-copy" type="button" data-zh="复制数据代码（备选：手动粘贴发布）" data-en="Copy data code (backup)">复制数据代码（备选：手动粘贴发布）</button>
         <button class="btn" id="ed-restore" type="button" data-zh="恢复默认数据" data-en="Restore default data">恢复默认数据</button>
         <p class="hint" data-zh="清掉这台设备浏览器里保存的修改，回到网站自带的数据（例如示例数据把你的覆盖了时用）。" data-en="Clear changes saved in this browser and go back to the site's built-in data.">清掉这台设备浏览器里保存的修改，回到网站自带的数据（例如示例数据把你的覆盖了时用）。</p>
         <p class="msg" id="ed-msg"></p>
@@ -410,8 +414,7 @@ function trMsg(s){
   if(m=s.match(/^文字记录已复制到剪贴板，并下载 (.+)，可粘贴到备忘录。$/)) return 'Copied to clipboard and downloaded '+m[1]+'.';
   if(m=s.match(/^已下载 (.+)（剪贴板复制失败，可打开 txt 复制）。$/)) return 'Downloaded '+m[1]+' (clipboard copy failed).';
   if(s.startsWith('已下载 index.html。')) return 'Downloaded index.html. Upload it to your GitHub repo (Add file → Upload files), overwrite, commit, then refresh in about a minute.';
-  if(s.startsWith('生成失败')) return 'Export failed (local files cannot be read by the browser). Use your map website URL, or the copy-data backup below.';
-  if(s.startsWith('数据代码已复制。')) return 'Data code copied. Edit index.html in your GitHub repo and replace the TRIPS, HOME and MAP_TITLE sections.';
+  if(s.startsWith('生成失败')) return 'Export failed (local files cannot be read by the browser). Use your map website URL.';
   if(s.startsWith('已添加 ')) return s.replace(/^已添加 (\d+) 段（点一行可修改，× 删除）$/,'$1 trips added (tap a row to edit, × to delete)');
   return s;
 }
@@ -773,7 +776,7 @@ const SHARE_STYLES=[
   {id:'minimal',name:'极简 IG',desc:'米白陶土 · 大数字统计',nameEn:'Minimal',descEn:'Cream & terracotta · big numbers'},
   {id:'poster',name:'撞色海报',desc:'黑底荧光绿 · 大数字统计',nameEn:'Bold Poster',descEn:'Black & neon green · big numbers'},
   {id:'ocean',name:'海洋星图',desc:'蓝灰海洋 · 黑色星标 · 大数字',nameEn:'Ocean Stars',descEn:'Blue-grey ocean · stars · big numbers'},
-  {id:'route',name:'路线手记',desc:'米白纸纹 · 从家出发的棕线',nameEn:'Route Notes',descEn:'Cream paper · routes from home'},
+  {id:'route',name:'路线手记',desc:'米白纸纹 · 从家出发的棕线 · 大数字',nameEn:'Route Notes',descEn:'Cream paper · routes from home · big numbers'},
   {id:'stamps-neat',name:'护照章 · 整齐',desc:'横线纸 · 彩色入境章整齐排布',nameEn:'Passport Stamps',descEn:'Ruled paper · neat entry stamps'},
   {id:'stampmap',name:'邮票地图',desc:'灰绿底 · 深色剪影 · 地区特色邮票',nameEn:'Stamp Map',descEn:'Sage ground · landmark stamps'},
 ];
@@ -1443,7 +1446,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     });
   }
 
-  /* ================= 样式 4：路线手记（框框版） ================= */
+  /* ================= 样式 4：路线手记（框框 + 大字版，保留加线） ================= */
   function drawRoute(){
     const BROWN='#6B3A26',INK='#3A2C22',SOFT='#A08B76';
     /* 米白纸纹 */
@@ -1464,11 +1467,11 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
     ctx.fillStyle=INK; ctx.font=`500 46px ${SERIF}`;
-    ctx.fillText(shareTitle,82,172);
+    ctx.fillText(shareTitle,82,164);
     ctx.strokeStyle='rgba(107,58,38,.45)'; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.moveTo(84,198); ctx.lineTo(W-84,198); ctx.stroke();
-    /* 地图框 */
-    const mapX=72,mapY=226,mapW=W-144,mapH=764;
+    ctx.beginPath(); ctx.moveTo(84,192); ctx.lineTo(W-84,192); ctx.stroke();
+    /* 地图框（高度让位给大字底部） */
+    const mapX=72,mapY=214,mapW=W-144,mapH=612;
     const {project}=drawMap(mapX,mapY,mapW,mapH,{
       mapBg:'#FBF7EE',visitedFill:'rgba(107,58,38,.07)',visitedStroke:'rgba(120,105,85,.42)',
       unvisitedFill:null,unvisitedStroke:'rgba(120,105,85,.3)',
@@ -1520,38 +1523,11 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     drawHomeMark(project,BROWN);
     labelMajors(pts,majors,BROWN,18,false,{minX:mapX+16,maxX:mapX+mapW-16,minY:mapY+28,maxY:mapY+mapH-28});
     drawMapFrame(mapX,mapY,mapW,mapH,BROWN,'rgba(107,58,38,.35)');
-    /* 底部名单 + 统计区 */
-    const fy=mapY+mapH+38;
-    ctx.strokeStyle='rgba(107,58,38,.45)'; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.moveTo(84,fy); ctx.lineTo(W-84,fy); ctx.stroke();
-    ctx.fillStyle=SOFT; ctx.font=`500 18px ${SANS}`; setTracking(5); ctx.textAlign='left';
-    ctx.fillText(china?T('省份/地区','PROVINCES & REGIONS'):T('国家/地区','COUNTRIES & REGIONS'),84,fy+52);
-    setTracking(0);
-    ctx.fillStyle=BROWN;
-    const routeNames=majors.map(m=>m.label);
-    let routeFont=23, routeLines=[];
-    for(;routeFont>=16;routeFont-=1){
-      ctx.font=`500 ${routeFont}px ${SANS}`; setTracking(2);
-      routeLines=[]; let routeLine='';
-      routeNames.forEach(n=>{
-        const cand=routeLine?routeLine+'  ·  '+n:n;
-        if(ctx.measureText(cand).width>W-180&&routeLine){ routeLines.push(routeLine); routeLine=n; }
-        else routeLine=cand;
-      });
-      if(routeLine) routeLines.push(routeLine);
-      if(routeLines.length<=3) break;
-    }
-    const routeLineH=routeLines.length>1?Math.min(54,108/(routeLines.length-1)):54;
-    const routeStartY=fy+104+Math.max(0,3-routeLines.length)*14;
-    routeLines.forEach((l,i)=>ctx.fillText(l,84,routeStartY+i*routeLineH));
-    setTracking(0);
-    const sy=routeStartY+(routeLines.length-1)*routeLineH+44;
-    ctx.strokeStyle='rgba(107,58,38,.35)'; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(84,sy); ctx.lineTo(W-84,sy); ctx.stroke();
-    ctx.fillStyle=BROWN; ctx.textAlign='right';
-    ctx.font=`500 21px ${SANS}`; setTracking(2.5);
-    ctx.fillText(statsLine(),W-84,sy+56);
-    setTracking(0); ctx.textAlign='left';
+    /* 大字底部：米白纸纹棕色配色（无口号） */
+    drawBigStatsFooter({
+      x:72,width:W-144,top:850,ink:INK,soft:SOFT,accent:BROWN,
+      arrowBg:BROWN,arrowColor:'#F5F1E8',listColor:BROWN
+    });
   }
 
   /* ================= 样式 5：护照章 · 整齐 ================= */
@@ -2339,49 +2315,6 @@ function openShareStyleMenu(){
         }catch(e){ if(ph&&ph.isConnected) ph.textContent=zh?'预览不可用':'Preview unavailable'; }
       }
     })();
-    /* 不做网站也可以：文字导出（随当前语言/范围/年份）/ HTML 导出（完整网站文件） */
-    const altBox=document.createElement('div');
-    altBox.style.cssText='margin-top:18px;padding:14px;border:1px solid #E4DED2;border-radius:12px;background:#FBF8F1;';
-    const altTitle=document.createElement('div');
-    altTitle.textContent=zh?'留一份记录':'Keep a copy';
-    altTitle.style.cssText='font-size:13.5px;font-weight:700;color:#23201C;margin-bottom:4px;';
-    altBox.appendChild(altTitle);
-    const altHint=document.createElement('div');
-    altHint.textContent=zh?'文字版可粘贴到备忘录；HTML 版是完整的地图网站文件。':'Text for your notes, or the full HTML map file.';
-    altHint.style.cssText='font-size:12px;line-height:1.55;color:#8A8378;margin-bottom:10px;';
-    altBox.appendChild(altHint);
-    const altRow=document.createElement('div');
-    altRow.style.cssText='display:flex;gap:10px;flex-wrap:wrap;';
-    const altBtn=(label,action)=>{
-      const b=document.createElement('button');
-      b.type='button'; b.textContent=label; b.dataset.action=action;
-      b.style.cssText='flex:1 1 150px;padding:12px 10px;min-height:48px;border:1px solid #BC7557;border-radius:12px;background:#fff;color:#9A5636;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;';
-      altRow.appendChild(b); return b;
-    };
-    const textBtn=altBtn(zh?'导出文字记录':'Export Text Records','text-export');
-    const htmlBtn=altBtn(zh?'HTML 导出':'Export HTML','html-export');
-    altBox.appendChild(altRow);
-    const altMsg=document.createElement('div');
-    altMsg.dataset.altMsg='true';
-    altMsg.style.cssText='font-size:12px;line-height:1.55;color:#8A8378;margin-top:8px;min-height:18px;';
-    altBox.appendChild(altMsg);
-    textBtn.onclick=async()=>{
-      textBtn.disabled=true;
-      try{
-        const r=await downloadTravelTextExport({lang,scope,years:selectedYears?[...selectedYears]:'all'});
-        altMsg.textContent=(lang==='tw'?toTW(r.copied?`已复制到剪贴板，并下载 ${r.filename}，可粘贴到备忘录。`:`已下载 ${r.filename}（剪贴板复制失败，可打开 txt 复制）。`):(r.copied?(zh?`已复制到剪贴板，并下载 ${r.filename}，可粘贴到备忘录。`:`Copied to clipboard and downloaded ${r.filename}.`):(zh?`已下载 ${r.filename}（剪贴板复制失败，可打开 txt 复制）。`:`Downloaded ${r.filename} (clipboard copy failed).`)));
-      }catch(e){ altMsg.textContent=(lang==='tw'?toTW(zh?'文字导出失败，请再试一次。':'Text export failed. Please try again.'):(zh?'文字导出失败，请再试一次。':'Text export failed. Please try again.')); }
-      finally{ textBtn.disabled=false; }
-    };
-    htmlBtn.onclick=async()=>{
-      htmlBtn.disabled=true;
-      try{
-        await downloadTravelHtml();
-        altMsg.textContent=(lang==='tw'?toTW(zh?'已下载 index.html，拖到你的 GitHub 仓库上传覆盖即可发布。':'Downloaded index.html. Upload it to your GitHub repo to publish.'):(zh?'已下载 index.html，拖到你的 GitHub 仓库上传覆盖即可发布。':'Downloaded index.html. Upload it to your GitHub repo to publish.'));
-      }catch(e){ altMsg.textContent=(lang==='tw'?toTW(zh?'HTML 导出失败：请在地图网址上操作（直接打开本地文件时浏览器不允许读取源码）。':'HTML export failed. Please use the map website URL instead of a local file.'):(zh?'HTML 导出失败：请在地图网址上操作（直接打开本地文件时浏览器不允许读取源码）。':'HTML export failed. Please use the map website URL instead of a local file.')); }
-      finally{ htmlBtn.disabled=false; }
-    };
-    card.appendChild(altBox);
     const generate=document.createElement('button');
     generate.type='button'; generate.dataset.action='generate';
     generate.textContent=zh?'生成':'Generate';
@@ -2411,7 +2344,96 @@ function openShareStyleMenu(){
   render();
 }
 const shareBtn=document.getElementById('share-btn');
-if(shareBtn) shareBtn.addEventListener('click',openShareStyleMenu);
+/* 主界面唯一导出入口：导出分享图 / 导出文本 / 导出 HTML */
+let exportMenu=null, exportToast=null, exportToastTimer=null;
+function closeExportMenu(){
+  if(exportMenu) exportMenu.hidden=true;
+  if(shareBtn) shareBtn.setAttribute('aria-expanded','false');
+}
+function showExportToast(message){
+  if(!exportToast){
+    exportToast=document.createElement('div');
+    exportToast.id='export-toast';
+    exportToast.setAttribute('role','status');
+    document.body.appendChild(exportToast);
+  }
+  exportToast.textContent=message;
+  exportToast.hidden=false;
+  clearTimeout(exportToastTimer);
+  exportToastTimer=setTimeout(()=>{ exportToast.hidden=true; },4200);
+}
+function positionExportMenu(){
+  if(!exportMenu||exportMenu.hidden||!shareBtn) return;
+  const r=shareBtn.getBoundingClientRect();
+  const width=exportMenu.offsetWidth;
+  const left=Math.max(12,Math.min(r.right-width,window.innerWidth-width-12));
+  exportMenu.style.left=left+'px';
+  exportMenu.style.top=(r.bottom+8)+'px';
+}
+function buildExportMenu(){
+  if(exportMenu) return exportMenu;
+  exportMenu=document.createElement('div');
+  exportMenu.id='export-menu';
+  exportMenu.setAttribute('role','menu');
+  exportMenu.hidden=true;
+  document.body.appendChild(exportMenu);
+  document.addEventListener('click',e=>{
+    if(exportMenu&&!exportMenu.hidden&&!exportMenu.contains(e.target)&&e.target!==shareBtn) closeExportMenu();
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeExportMenu(); });
+  window.addEventListener('resize',positionExportMenu);
+  window.addEventListener('scroll',positionExportMenu,true);
+  return exportMenu;
+}
+function renderExportMenu(){
+  const menu=buildExportMenu();
+  menu.innerHTML='';
+  const options=[
+    {action:'share-image',title:tr('导出分享图','Export image'),desc:tr('2160 × 2880 PNG 海报，可选语言、范围、年份和样式','2160 × 2880 PNG poster with language, scope, year and style options')},
+    {action:'text-export',title:tr('导出文本','Export text'),desc:tr('全部年份的纯文本记录，复制并下载 txt，可粘贴到备忘录','Plain-text records for all years, copied and downloaded as txt')},
+    {action:'html-export',title:tr('导出 HTML','Export HTML'),desc:tr('下载包含最新数据的完整 index.html 网站文件','Download the complete index.html website file with your latest data')}
+  ];
+  options.forEach(o=>{
+    const btn=document.createElement('button');
+    btn.type='button'; btn.className='export-option'; btn.dataset.action=o.action;
+    btn.setAttribute('role','menuitem');
+    const title=document.createElement('b'); title.textContent=o.title;
+    const desc=document.createElement('span'); desc.textContent=o.desc;
+    btn.appendChild(title); btn.appendChild(desc);
+    btn.onclick=async()=>{
+      if(o.action==='share-image'){ closeExportMenu(); openShareStyleMenu(); return; }
+      btn.disabled=true;
+      try{
+        if(o.action==='text-export'){
+          const r=await downloadTravelTextExport({lang:UI_LANG,scope:'world',years:'all'});
+          closeExportMenu();
+          showExportToast(r.copied
+            ?tr(`文字记录已复制到剪贴板，并下载 ${r.filename}，可粘贴到备忘录。`,`Copied to clipboard and downloaded ${r.filename}.`)
+            :tr(`已下载 ${r.filename}（剪贴板复制失败，可打开 txt 复制）。`,`Downloaded ${r.filename} (clipboard copy failed).`));
+        }else{
+          await downloadTravelHtml();
+          closeExportMenu();
+          showExportToast(tr('已下载 index.html，拖到你的 GitHub 仓库上传覆盖即可发布。','Downloaded index.html. Upload it to your GitHub repo to publish.'));
+        }
+      }catch(e){
+        closeExportMenu();
+        showExportToast(o.action==='text-export'
+          ?tr('文字导出失败，请再试一次。','Text export failed. Please try again.')
+          :tr('HTML 导出失败：请在地图网址上操作（直接打开本地文件时浏览器不允许读取源码）。','HTML export failed. Please use the map website URL instead of a local file.'));
+      }finally{ btn.disabled=false; }
+    };
+    menu.appendChild(btn);
+  });
+  return menu;
+}
+if(shareBtn) shareBtn.addEventListener('click',()=>{
+  const menu=renderExportMenu();
+  const willOpen=menu.hidden;
+  menu.hidden=!willOpen;
+  shareBtn.setAttribute('aria-expanded',willOpen?'true':'false');
+  if(willOpen) positionExportMenu();
+});
+window.openExportMenu=()=>{ const menu=renderExportMenu(); menu.hidden=false; if(shareBtn) shareBtn.setAttribute('aria-expanded','true'); positionExportMenu(); };
 window.exportShareImage=exportShareImage;
 window.openShareStyleMenu=openShareStyleMenu;
 window.buildTravelTextExport=buildTravelTextExport;
@@ -2595,24 +2617,6 @@ window.downloadTravelHtml=downloadTravelHtml;
     if(location.hash)history.replaceState(null,'',location.pathname+location.search);
     $('ed-home').value=''; $('ed-home-country').value='';
     applyData(JSON.parse(JSON.stringify(DEFAULT_DATA)),'已恢复网站自带数据。');
-  });
-  $('ed-text-export').addEventListener('click',async()=>{
-    try{
-      const r=await downloadTravelTextExport({lang:UI_LANG,scope:'world',years:'all'});
-      msg(r.copied?`文字记录已复制到剪贴板，并下载 ${r.filename}，可粘贴到备忘录。`:`已下载 ${r.filename}（剪贴板复制失败，可打开 txt 复制）。`);
-    }catch(e){msg('文字导出失败，请再试一次。');}
-  });
-  $('ed-download').addEventListener('click',async()=>{
-    msg('正在生成 index.html…');
-    try{
-      await downloadTravelHtml();
-      msg('已下载 index.html。打开你的 GitHub 仓库，点 Add file → Upload files，把这个文件拖进去覆盖同名文件并提交，等约 1 分钟刷新你的地图网址即可。');
-    }catch(e){msg('生成失败（直接打开本地文件时浏览器不允许读取页面源码）。请在你的地图网址上操作，或用下面的「复制数据代码」备选方式发布。');}
-  });
-  $('ed-copy').addEventListener('click',async()=>{
-    const code='let TRIPS = '+JSON.stringify(TRIPS,null,2)+';\nlet HOME = '+JSON.stringify(HOME)+';\nlet MAP_TITLE = '+JSON.stringify(MAP_TITLE)+';';
-    try{await navigator.clipboard.writeText(code);msg('数据代码已复制。打开你 GitHub 仓库的 index.html，点铅笔编辑，把原来的 let TRIPS = [...]、let HOME = ... 和 let MAP_TITLE = ... 三段替换成粘贴内容，提交即可。');}
-    catch(e){prompt('复制这段数据代码，替换 index.html 里的 TRIPS、HOME 和 MAP_TITLE：',code);}
   });
   window.__renderEditorList=renderEditorList;
   $('ed-add').textContent=tr('添加这个地点','Add this place');

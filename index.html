@@ -93,7 +93,7 @@
   }
   .title-row{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;}
   h1{
-    font-family:'Fraunces',serif;
+    font-family:'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;
     font-weight:700;
     font-style:normal;
     font-size:26px;
@@ -973,7 +973,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   try{
     await Promise.all([
       document.fonts.load('600 46px Caveat','my travel footprint'),
-      document.fonts.load('500 60px Fraunces','Travel Log'),
+      document.fonts.load('500 60px "Microsoft YaHei"','Travel Log'),
       document.fonts.load('800 96px Poppins','88')
     ]);
     await document.fonts.ready;
@@ -987,6 +987,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   const TERRA='#BC7557';
   const SANS='Inter,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif';
   const SERIF='Fraunces,Georgia,"Noto Serif CJK SC",serif';
+  const TITLE_FONT='"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
   const HAND_EN='Caveat,cursive';
   const setTracking=px=>{ try{ ctx.letterSpacing=px+'px'; }catch(e){} };
   let seed=20261229;
@@ -1149,7 +1150,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     const GREEN='#57C90D',BLACK='#0A0A0A',YELLOW='#FFD400';
     ctx.fillStyle=BLACK; ctx.fillRect(0,0,W,H);
     ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-    ctx.fillStyle='#FFFFFF'; ctx.font=`500 46px ${SERIF}`; setTracking(0);
+    ctx.fillStyle='#FFFFFF'; ctx.font=`500 46px ${TITLE_FONT}`; setTracking(0);
     ctx.fillText(shareTitle,62,120);
     /* 大数字：标题正下方 */
     drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:'#FFFFFF',soft:'rgba(255,255,255,.7)',accent:GREEN});
@@ -1252,7 +1253,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.font=`500 20px ${SANS}`; setTracking(7);
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
-    ctx.fillStyle=INK; ctx.font=`500 46px ${SERIF}`;
+    ctx.fillStyle=INK; ctx.font=`500 46px ${TITLE_FONT}`;
     ctx.fillText(shareTitle,62,120);
     /* 大数字：标题正下方 */
     drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:SOFT,accent:BROWN});
@@ -1337,7 +1338,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.fillStyle=SOFT; ctx.font=`600 20px ${SANS}`; setTracking(7);
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
-    ctx.fillStyle=INK; ctx.font=`500 50px ${SERIF}`;
+    ctx.fillStyle=INK; ctx.font=`500 50px ${TITLE_FONT}`;
     ctx.fillText(shareTitle,62,120);
     setTracking(0);
     /* 大数字：标题正下方 */
@@ -2171,7 +2172,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.font=`600 20px ${SANS}`; setTracking(6);
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
-    ctx.font=`500 46px ${SERIF}`;
+    ctx.font=`500 46px ${TITLE_FONT}`;
     ctx.fillText(shareTitle,62,120);
     /* 大数字：标题正下方 */
     drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:'rgba(42,46,43,.62)',accent:'#47685A'});

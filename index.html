@@ -769,17 +769,15 @@ function renderAll(){
   buildMarkers(); buildSidebar(); renderTimeline(); updateZoomLayer();
 }
 
-/* ============ 导出分享图（语言 EN/简体/繁体 × 国际版/中国版 × 年份多选 × 6 种样式，纯前端 canvas） ============ */
+/* ============ 导出分享图（语言 EN/简体/繁体 × 国际版/中国版 × 年份多选 × 4 种样式，纯前端 canvas） ============ */
 const SHARE_STYLES=[
-  {id:'minimal',name:'极简 IG',desc:'米白陶土 · 大数字统计',nameEn:'Minimal',descEn:'Cream & terracotta · big numbers'},
   {id:'poster',name:'撞色海报',desc:'黑底荧光绿 · 大数字统计',nameEn:'Bold Poster',descEn:'Black & neon green · big numbers'},
-  {id:'ocean',name:'海洋星图',desc:'蓝灰海洋 · 黑色星标 · 大数字',nameEn:'Ocean Stars',descEn:'Blue-grey ocean · stars · big numbers'},
   {id:'route',name:'路线手记',desc:'米白纸纹 · 从家出发的棕线 · 大数字',nameEn:'Route Notes',descEn:'Cream paper · routes from home · big numbers'},
-  {id:'stamps-neat',name:'护照章 · 整齐',desc:'横线纸 · 彩色入境章整齐排布',nameEn:'Passport Stamps',descEn:'Ruled paper · neat entry stamps'},
-  {id:'stampmap',name:'邮票地图',desc:'灰绿底 · 深色剪影 · 地区特色邮票',nameEn:'Stamp Map',descEn:'Sage ground · landmark stamps'},
+  {id:'stamps-neat',name:'护照章 · 整齐',desc:'横线纸 · 彩色入境章 · 大数字',nameEn:'Passport Stamps',descEn:'Ruled paper · entry stamps · big numbers'},
+  {id:'stampmap',name:'邮票地图',desc:'灰绿底 · 地区特色邮票 · 大数字',nameEn:'Stamp Map',descEn:'Sage ground · landmark stamps · big numbers'},
 ];
-/* 中国版 6 种：地图样式每省一个标记，护照章 / 邮票地图每省一章/一张票（省份特色） */
-const CHINA_STYLE_IDS=['minimal','poster','ocean','route','stamps-neat','stampmap'];
+/* 中国版 4 种：地图样式每省一个标记，护照章 / 邮票地图每省一章/一张票（省份特色） */
+const CHINA_STYLE_IDS=['poster','route','stamps-neat','stampmap'];
 function shareRoundRect(ctx,x,y,w,h,r){
   r=Math.min(r,w/2,h/2);
   ctx.beginPath();
@@ -910,8 +908,9 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   /* 标题统一用 Travel Log，不随语言翻译 */
   const shareTitle=String(MAP_TITLE||'Travel Log');
   const PROVINCE_EN=SHARE_PROVINCE_EN;
-  style=style||'minimal';
-  if(china&&!CHINA_STYLE_IDS.includes(style)) style='minimal';
+  style=style||'poster';
+  if(!SHARE_STYLES.some(s=>s.id===style)) style='poster';
+  if(china&&!CHINA_STYLE_IDS.includes(style)) style='poster';
   const yearInfo=resolveShareYears(yearSelection);
   const selectedYearSet=yearInfo.set;
   const selected = selectedYearSet ? TRIPS.filter(t=>selectedYearSet.has(Number(t.y))) : TRIPS.slice();
@@ -1095,174 +1094,74 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       ctx.lineTo(hx+1.4,hy+5); ctx.lineTo(hx+1.4,hy+1); ctx.lineTo(hx-1.4,hy+1); ctx.lineTo(hx-1.4,hy+5);
       ctx.lineTo(hx-4,hy+5); ctx.lineTo(hx-4,hy-1); ctx.lineTo(hx-6,hy-1); ctx.closePath(); ctx.fill();
     }
-    /* 中国版省名标签（极简版用；海洋/路线版走 labelMajors） */
-    if(china&&o.pointLabels){
-      const offs={'上海':[46,-30],'江苏':[58,-44],'浙江':[62,32],'福建':[56,20],'广东':[-6,58],
-        '香港':[62,44],'澳门':[-56,54],'台湾':[56,8],'广西':[-58,32],'江西':[-56,-8],
-        '湖南':[-58,22],'湖北':[-8,-48],'重庆':[56,-32],'四川':[-62,-20],'贵州':[-58,30],
-        '云南':[-52,44],'山东':[58,-26]};
-      ctx.font=`600 21px ${SANS}`;
-      const items=provinceUnits.map(u=>{
-        const [ax,ay]=project(u.lng,u.lat);
-        const w=ctx.measureText(u.label).width+10;
-        const off=offs[u.country]||[w/2+18,-14];
-        return {text:u.label,w,h:28,ax,ay,x:ax+off[0],y:ay+off[1]};
-      });
-      for(let iter=0;iter<140;iter++){
-        items.forEach(l=>{
-          l.x=Math.max(mapX+l.w/2+8,Math.min(mapX+mapW-l.w/2-8,l.x));
-          l.y=Math.max(mapY+l.h/2+8,Math.min(mapY+mapH-l.h/2-8,l.y));
-        });
-        for(let i=0;i<items.length;i++) for(let j=i+1;j<items.length;j++){
-          const p=items[i],q=items[j];
-          const dx=q.x-p.x,dy=q.y-p.y;
-          const ox=(p.w+q.w)/2+8-Math.abs(dx),oy=(p.h+q.h)/2+6-Math.abs(dy);
-          if(ox>0&&oy>0){
-            if(ox<oy){ const push=ox/2*(dx>=0?1:-1); p.x-=push; q.x+=push; }
-            else { const push=oy/2*(dy>=0?1:-1); p.y-=push; q.y+=push; }
-          }
-        }
-      }
-      ctx.fillStyle=o.pointLabels; ctx.textAlign='center'; ctx.textBaseline='middle';
-      items.forEach(l=>ctx.fillText(l.text,l.x,l.y));
-      ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-    }
     ctx.restore();
     return {project};
   }
   function statsLine(){
     if(zh){
-      const line=china?`${chinaSelected.length} 段旅程  ·  ${chinaPlacesList.length} 个地点  ·  ${provinceUnits.length} 个省份/地区  ·  ${years.length} 年`
-        :`${selected.length} 段旅程  ·  ${places.length} 个地点  ·  ${countryMap.size} 个国家/地区  ·  ${years.length} 年`;
+      const line=china?`${chinaPlacesList.length} 个地点  ·  ${provinceUnits.length} 个省份/地区  ·  ${years.length} 年`
+        :`${places.length} 个地点  ·  ${countryMap.size} 个国家/地区  ·  ${years.length} 年`;
       return lang==='tw'?toTW(line):line;
     }
-    if(china) return `${chinaSelected.length} TRIPS  ·  ${chinaPlacesList.length} PLACES  ·  ${provinceUnits.length} PROVINCES & REGIONS  ·  ${years.length} ${years.length===1?'YEAR':'YEARS'}`;
-    return `${selected.length} TRIPS  ·  ${places.length} PLACES  ·  ${countryMap.size} COUNTRIES & REGIONS  ·  ${years.length} ${years.length===1?'YEAR':'YEARS'}`;
-  }
-
-  /* 框框版共用：外框 + 内框 */
-  function drawOuterFrame(color,innerColor){
-    ctx.strokeStyle=color; ctx.lineWidth=4;
-    ctx.strokeRect(34,34,W-68,H-68);
-    ctx.strokeStyle=innerColor; ctx.lineWidth=1.5;
-    ctx.strokeRect(48,48,W-96,H-96);
-  }
-  function drawMapFrame(x,y,w,h,color,innerColor){
-    ctx.strokeStyle=color; ctx.lineWidth=3.5;
-    ctx.strokeRect(x,y,w,h);
-    ctx.strokeStyle=innerColor; ctx.lineWidth=1.2;
-    ctx.strokeRect(x+7,y+7,w-14,h-14);
+    if(china) return `${chinaPlacesList.length} PLACES  ·  ${provinceUnits.length} PROVINCES & REGIONS  ·  ${years.length} ${years.length===1?'YEAR':'YEARS'}`;
+    return `${places.length} PLACES  ·  ${countryMap.size} COUNTRIES & REGIONS  ·  ${years.length} ${years.length===1?'YEAR':'YEARS'}`;
   }
 
 
-  /* 大字版共用底部（撞色海报排版）：大数字统计 + 箭头块 + 名单（无口号，间距拉开），配色由各样式传入 */
-  function drawBigStatsFooter(o){
+  /* 大字版共用：大数字放在 Travel Log 标题正下方，只留国家/省份 & 地点（无口号、无旅程数、无名单），配色由各样式传入 */
+  function drawBigStatsHeader(o){
     const majors=majorPoints();
-    const x=o.x,w=o.width,top=o.top;
+    const x=o.x,w=o.width;
     ctx.textAlign='left'; ctx.textBaseline='alphabetic'; setTracking(0);
     /* 大数字：国家/省份 & 地点 */
     const n1=String(majors.length),n2=String(china?chinaPlacesList.length:places.length);
-    const bigSize=(n1.length+n2.length>4)?78:92;
-    const baseY=top+132;
+    const bigSize=(n1.length+n2.length>4)?64:76;
+    const baseY=o.baseY;
     ctx.fillStyle=o.ink; ctx.font=`800 ${bigSize}px Poppins,${SANS}`;
     ctx.fillText(n1,x,baseY);
-    let cx=x+ctx.measureText(n1).width+12;
-    if(zh){ ctx.font=`700 42px ${SANS}`; ctx.fillText('个',cx,baseY); cx+=56; }
-    const unit1=china?T('省份/地区','PROVINCES'):T('国家/地区','COUNTRIES');
-    const sub1=zh?(china?'PROVINCES':'PLACES'):'& REGIONS';
-    ctx.font=`600 ${zh?33:29}px ${SANS}`; ctx.fillText(unit1,cx,baseY-40);
-    const unit1W=ctx.measureText(unit1).width;
-    ctx.font=`500 21px ${SANS}`; ctx.fillStyle=o.soft;
-    ctx.fillText(sub1,cx,baseY-6);
-    cx+=Math.max(164,unit1W+22,ctx.measureText(sub1).width+22);
+    let cx=x+ctx.measureText(n1).width+6;
+    /* 单位只用当前语言一行：中文版只中文、英文版只英文、繁体只繁体 */
+    const unit1=china?T('个省份/地区','PROVINCES & REGIONS'):T('个国家/地区','COUNTRIES & REGIONS');
+    ctx.font=`${zh?700:600} ${zh?32:26}px ${SANS}`;
+    ctx.fillText(unit1,cx,baseY); /* 单位贴紧数字右侧，底部与数字基线对齐 */
+    cx+=ctx.measureText(unit1).width+26;
     ctx.fillStyle=o.accent; ctx.font=`800 ${bigSize}px Poppins,${SANS}`;
-    ctx.fillText('&',cx,baseY); cx+=82;
+    ctx.fillText('&',cx,baseY); cx+=ctx.measureText('&').width+26;
     ctx.fillStyle=o.ink;
-    ctx.fillText(n2,cx,baseY); cx+=ctx.measureText(n2).width+12;
-    if(zh){ ctx.font=`700 42px ${SANS}`; ctx.fillText('个',cx,baseY); cx+=56; }
-    ctx.font=`600 ${zh?33:29}px ${SANS}`; ctx.fillText(T('地点','PLACES'),cx,baseY-40);
-    ctx.font=`500 21px ${SANS}`; ctx.fillStyle=o.soft;
-    ctx.fillText('CITIES',cx,baseY-6);
-    /* 段旅程 + 箭头块 */
-    const tripsText=`${china?chinaSelected.length:selected.length} ${T('段旅程','TRIPS')}`;
-    ctx.fillStyle=o.ink;
-    ctx.font=`800 ${tripsText.length>9?72:82}px Poppins,${SANS}`;
-    ctx.fillText(tripsText,x,top+286);
-    const ax=x+560,ay=top+202;
-    ctx.fillStyle=o.arrowBg; ctx.fillRect(ax,ay,x+w-ax,84);
-    ctx.strokeStyle=o.arrowColor; ctx.lineWidth=3;
-    const arrowCount=Math.max(2,Math.floor((x+w-ax)/92));
-    for(let i=0;i<arrowCount;i++){
-      const axx=ax+56+i*92;
-      if(axx>x+w-24) break;
-      ctx.beginPath(); ctx.moveTo(axx,ay+16); ctx.lineTo(axx,ay+62);
-      ctx.moveTo(axx-15,ay+44); ctx.lineTo(axx,ay+64); ctx.lineTo(axx+15,ay+44); ctx.stroke();
+    ctx.fillText(n2,cx,baseY); cx+=ctx.measureText(n2).width+6;
+    const unit2=T('个地点','PLACES');
+    ctx.font=`${zh?700:600} ${zh?32:26}px ${SANS}`;
+    ctx.fillText(unit2,cx,baseY);
+    /* 年份范围：数字行右侧（连续 2020–2026；单年只显示该年；不连续逐年列） */
+    if(years.length){
+      const consecutive=years.every((y,i)=>i===0||Number(y)===Number(years[i-1])+1);
+      const yearText=years.length===1?String(years[0]):(consecutive?`${years[0]}–${years[years.length-1]}`:years.join(' · '));
+      ctx.textAlign='right'; ctx.fillStyle=o.soft; ctx.font=`600 30px Poppins,${SANS}`; setTracking(1.5);
+      ctx.fillText(yearText,x+w,baseY);
+      ctx.textAlign='left'; setTracking(0);
     }
-    /* 名单（国家/省份，不列地点），自动换行缩字号，最多 3 行 */
-    const names=majors.map(m=>m.label);
-    let listFont=30, lines=[];
-    for(;listFont>=21;listFont-=1){
-      ctx.font=`700 ${listFont}px ${SANS}`; setTracking(1);
-      lines=[]; let line='';
-      names.forEach(n=>{
-        const cand=line?line+'  ·  '+n:n;
-        if(ctx.measureText(cand).width>w&&line){ lines.push(line); line=n; }
-        else line=cand;
-      });
-      if(line) lines.push(line);
-      if(lines.length<=3) break;
-    }
-    setTracking(0);
-    ctx.fillStyle=o.listColor; ctx.textAlign='left';
-    const lineH=listFont+26;
-    const startY=top+392+Math.max(0,3-lines.length)*26;
-    lines.forEach((l,i)=>ctx.fillText(l,x,startY+i*lineH));
+    /* 只留国家/省份 & 地点大字，不显示旅程数 */
+    /* 不列具体国家/省份名单，只留标题下方的大数字 */
   }
 
-  /* ================= 样式 1：极简 IG（框框 + 大字版） ================= */
-  function drawMinimal(){
-    const BG='#F6F1E9',INK='#2B2620',SOFT='#9A8F7E',MX=84;
-    ctx.fillStyle=BG; ctx.fillRect(0,0,W,H);
-    drawOuterFrame(INK,'rgba(43,38,32,.35)');
-    /* 标题区 */
-    ctx.textBaseline='alphabetic'; ctx.textAlign='left'; setTracking(0);
-    ctx.fillStyle=INK; ctx.font=`500 50px ${SERIF}`;
-    ctx.fillText(shareTitle,MX-2,164);
-    ctx.strokeStyle='rgba(43,38,32,.45)'; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.moveTo(MX,192); ctx.lineTo(W-MX,192); ctx.stroke();
-    /* 地图框（高度让位给大字底部） */
-    const mapX=72,mapY=214,mapW=W-144,mapH=612;
-    drawMap(mapX,mapY,mapW,mapH,{
-      mapBg:'#FBF7EE',visitedFill:TERRA,visitedStroke:BG,
-      unvisitedFill:null,unvisitedStroke:china?'rgba(122,110,92,.32)':'rgba(122,110,92,.17)',
-      dotOuter:'#FFF9F1',dotInner:'#3A2E26',homeBg:BG,homeColor:TERRA,
-      pointLabels:china?'#5A4A3A':null
-    });
-    drawMapFrame(mapX,mapY,mapW,mapH,INK,'rgba(43,38,32,.3)');
-    /* 大字底部：米白陶土配色 */
-    drawBigStatsFooter({
-      x:72,width:W-144,top:850,ink:INK,soft:SOFT,accent:TERRA,
-      arrowBg:TERRA,arrowColor:BG,listColor:TERRA
-    });
-  }
-
-  /* ================= 样式 2：撞色海报 ================= */
+  /* ================= 样式 1：撞色海报 ================= */
   function drawPoster(){
     const GREEN='#57C90D',BLACK='#0A0A0A',YELLOW='#FFD400';
     ctx.fillStyle=BLACK; ctx.fillRect(0,0,W,H);
     ctx.textAlign='left'; ctx.textBaseline='alphabetic';
-    ctx.textAlign='right'; ctx.font=`500 21px ${SANS}`; setTracking(3);
-    ctx.fillStyle='rgba(255,255,255,.75)';
-    ctx.fillText(zh?shareTitle:shareTitle.toUpperCase(),1016,84);
-    setTracking(0); ctx.textAlign='left';
-    /* 荧光绿边框内的地图区 */
-    const fx=48,fy=116,fw=984,fh=684; /* 地图放大占主体，不再罗列地点 */
-    ctx.fillStyle=GREEN; ctx.fillRect(fx-14,fy-14,fw+28,fh+28);
+    ctx.fillStyle='#FFFFFF'; ctx.font=`500 46px ${SERIF}`; setTracking(0);
+    ctx.fillText(shareTitle,62,120);
+    /* 大数字：标题正下方 */
+    drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:'#FFFFFF',soft:'rgba(255,255,255,.7)',accent:GREEN});
+    /* 外框 + 地图框（撞色/路线加框，章/邮票无框） */
+    ctx.strokeStyle=GREEN; ctx.lineWidth=3; ctx.strokeRect(18,18,W-36,H-36);
+    const fx=40,fy=284,fw=W-80,fh=H-284-40; /* 字与图间距拉大 */
     drawMap(fx,fy,fw,fh,{
       mapBg:'#F2F0EA',visitedFill:'#A9A9A9',visitedStroke:'#7A7A7A',
       unvisitedFill:'#E4E2DC',unvisitedStroke:'rgba(120,120,120,.5)',
       pin:false,noMarkers:true,dotOuter:YELLOW,dotInner:'#111111',homeBg:'#F2F0EA',homeColor:'#111111',labels:null
     });
+    ctx.strokeStyle=GREEN; ctx.lineWidth=4; ctx.strokeRect(fx,fy,fw,fh);
     /* 黄色相机标记（国际版一国一个，中国版一省一个） */
     const {project}=makeProject(fx,fy,fw,fh);
     const majors=majorPoints();
@@ -1280,61 +1179,9 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       ctx.beginPath(); ctx.arc(0,1,4,0,Math.PI*2); ctx.fillStyle='#111111'; ctx.fill();
       ctx.restore();
     });
-    /* 统计区 */
-    const sy=fy+fh+14;
-    ctx.fillStyle='#FFFFFF';
-    ctx.font=`800 96px Poppins,${SANS}`;
-    const n1=String(majors.length),n2=String(china?chinaPlacesList.length:places.length);
-    ctx.fillText(n1,fx,sy+156);
-    let cx=fx+ctx.measureText(n1).width+14;
-    if(zh){ ctx.font=`700 44px ${SANS}`; ctx.fillText('个',cx,sy+156); cx+=58; }
-    const unit1=china?T('省份/地区','PROVINCES'):T('国家/地区','COUNTRIES');
-    const sub1=T('PLACES','& REGIONS');
-    ctx.font=`600 ${zh?34:30}px ${SANS}`; ctx.fillText(unit1,cx,sy+116);
-    const unit1W=ctx.measureText(unit1).width;
-    ctx.font=`500 22px ${SANS}`; ctx.fillStyle='rgba(255,255,255,.7)';
-    ctx.fillText(sub1,cx,sy+152);
-    cx+=Math.max(168,unit1W+24,ctx.measureText(sub1).width+24);
-    ctx.fillStyle='#FFFFFF'; ctx.font=`800 96px Poppins,${SANS}`;
-    ctx.fillText('&',cx,sy+156); cx+=86;
-    ctx.fillText(n2,cx,sy+156); cx+=ctx.measureText(n2).width+14;
-    if(zh){ ctx.font=`700 44px ${SANS}`; ctx.fillText('个',cx,sy+156); cx+=58; }
-    ctx.font=`600 ${zh?34:30}px ${SANS}`; ctx.fillText(T('地点','PLACES'),cx,sy+116);
-    ctx.font=`500 22px ${SANS}`; ctx.fillStyle='rgba(255,255,255,.7)';
-    ctx.fillText(T('CITIES','CITIES'),cx,sy+152);
-    ctx.fillStyle='#FFFFFF'; ctx.font=`800 84px Poppins,${SANS}`;
-    ctx.fillText(`${china?chinaSelected.length:selected.length} ${T('段旅程','TRIPS')}`,fx,sy+300);
-    /* 绿色箭头块 */
-    const ax=fx+560,ay=sy+216;
-    ctx.fillStyle=GREEN; ctx.fillRect(ax,ay,fx+fw-ax,84);
-    ctx.strokeStyle=BLACK; ctx.lineWidth=3;
-    for(let i=0;i<4;i++){
-      const x=ax+56+i*92;
-      ctx.beginPath(); ctx.moveTo(x,ay+16); ctx.lineTo(x,ay+62);
-      ctx.moveTo(x-15,ay+44); ctx.lineTo(x,ay+64); ctx.lineTo(x+15,ay+44); ctx.stroke();
-    }
-    /* 底部列国家/省份（不列地点），绿色字，自动换行 */
-    const countryNames=majors.map(m=>m.label);
-    let listFont=30, countryLines=[];
-    for(;listFont>=22;listFont-=2){
-      ctx.font=`700 ${listFont}px ${SANS}`; setTracking(1);
-      countryLines=[]; let line='';
-      countryNames.forEach(n=>{
-        const cand=line?line+'  ·  '+n:n;
-        if(ctx.measureText(cand).width>fw&&line){ countryLines.push(line); line=n; }
-        else line=cand;
-      });
-      if(line) countryLines.push(line);
-      if(countryLines.length<=3) break;
-    }
-    setTracking(0);
-    ctx.fillStyle=GREEN; ctx.textAlign='left';
-    const listLineH=listFont+26;
-    const listStartY=sy+404+Math.max(0,3-countryLines.length)*26;
-    countryLines.forEach((l,i)=>ctx.fillText(l,fx,listStartY+i*listLineH));
   }
 
-  /* ===== 样式 3/4 共用：主要地点、星标 ===== */
+  /* ===== 路线等共用：主要地点标签 ===== */
   const COUNTRY_EN=SHARE_COUNTRY_EN;
   function majorPoints(){
     /* 国际版每国一个代表点；中国版每省一个代表点（provinceUnits） */
@@ -1346,16 +1193,6 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       pls.forEach(p=>{ const d=(p.lat-clat)**2+(p.lng-clng)**2; if(d<bd){bd=d;best=p;} });
       return {country,nameCn:country,label:lang==='tw'?toTW(country):(zh?country:(COUNTRY_EN[country]||country.toUpperCase())),lat:best.lat,lng:best.lng,name:best.name,count:pls.length};
     });
-  }
-  function drawStar(x,y,r,color){
-    ctx.save(); ctx.translate(x,y); ctx.fillStyle=color;
-    ctx.beginPath();
-    ctx.moveTo(0,-r);
-    ctx.quadraticCurveTo(r*.16,-r*.16,r,0);
-    ctx.quadraticCurveTo(r*.16,r*.16,0,r);
-    ctx.quadraticCurveTo(-r*.16,r*.16,-r,0);
-    ctx.quadraticCurveTo(-r*.16,-r*.16,0,-r);
-    ctx.closePath(); ctx.fill(); ctx.restore();
   }
   function labelMajors(pts,majors,color,fontSize,alignRight,bounds){
     ctx.font=`600 ${fontSize}px ${SANS}`; setTracking(1.5);
@@ -1396,55 +1233,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.lineTo(hx-4.2,hy+5.5); ctx.lineTo(hx-4.2,hy-1); ctx.lineTo(hx-6.5,hy-1); ctx.closePath(); ctx.fill();
   }
 
-  /* ================= 样式 3：海洋星图（框框 + 大字版） ================= */
-  function drawOcean(){
-    const INK='#1C1E1E',CREAM='#F7F3EA';
-    /* 海洋：蓝灰渐变 + 水纹噪点（陆地随后覆盖） */
-    const grad=ctx.createLinearGradient(0,0,W*.35,H);
-    grad.addColorStop(0,'#B3C9CC'); grad.addColorStop(.45,'#93B4BA'); grad.addColorStop(1,'#7A9FA8');
-    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
-    for(let i=0;i<5200;i++){
-      const x=rnd()*W,y=rnd()*H,len=6+rnd()*26;
-      ctx.strokeStyle=rnd()<.55?`rgba(255,255,255,${.04+rnd()*.09})`:`rgba(46,74,82,${.04+rnd()*.08})`;
-      ctx.lineWidth=.8+rnd()*1.4;
-      ctx.beginPath(); ctx.moveTo(x,y);
-      ctx.quadraticCurveTo(x+len/2,y-2+rnd()*4,x+len,y);
-      ctx.stroke();
-    }
-    drawOuterFrame(INK,'rgba(247,243,234,.75)');
-    /* 标题区 */
-    ctx.fillStyle=INK; ctx.textAlign='left'; ctx.textBaseline='alphabetic'; setTracking(0);
-    ctx.font=`500 46px ${SERIF}`;
-    ctx.fillText(shareTitle,82,164);
-    ctx.strokeStyle='rgba(28,30,30,.5)'; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.moveTo(84,192); ctx.lineTo(W-84,192); ctx.stroke();
-    /* 地图框（高度让位给大字底部） */
-    const mapX=72,mapY=214,mapW=W-144,mapH=612;
-    const {project}=drawMap(mapX,mapY,mapW,mapH,{
-      mapBg:null,visitedFill:CREAM,visitedStroke:'rgba(96,104,102,.45)',
-      unvisitedFill:'#F1EEE6',unvisitedStroke:'rgba(96,104,102,.4)',
-      noMarkers:true,noHome:true,labels:null
-    });
-    const majors=majorPoints();
-    const pts=majors.map(m=>project(m.lng,m.lat));
-    /* 国际版中国地点小点 + 每国一个黑星；中国版每省一个黑星，不再逐城打点 */
-    if(!china) places.filter(pl=>pl.country==='中国').forEach(pl=>{
-      const [x,y]=project(pl.lng,pl.lat);
-      ctx.beginPath(); ctx.arc(x,y,2.6,0,Math.PI*2);
-      ctx.fillStyle='rgba(28,30,30,.55)'; ctx.fill();
-    });
-    majors.forEach((m,i)=>drawStar(pts[i][0],pts[i][1],15,INK));
-    drawHomeMark(project,INK);
-    labelMajors(pts,majors,INK,18,false,{minX:mapX+16,maxX:mapX+mapW-16,minY:mapY+28,maxY:mapY+mapH-28});
-    drawMapFrame(mapX,mapY,mapW,mapH,INK,'rgba(247,243,234,.8)');
-    /* 大字底部：蓝灰海洋配色 */
-    drawBigStatsFooter({
-      x:72,width:W-144,top:850,ink:INK,soft:'rgba(28,30,30,.62)',accent:CREAM,
-      arrowBg:INK,arrowColor:CREAM,listColor:INK
-    });
-  }
-
-  /* ================= 样式 4：路线手记（框框 + 大字版，保留加线） ================= */
+  /* ================= 样式 2：路线手记（加框 + 大字版，保留加线） ================= */
   function drawRoute(){
     const BROWN='#6B3A26',INK='#3A2C22',SOFT='#A08B76';
     /* 米白纸纹 */
@@ -1458,20 +1247,21 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       const x=rnd()*W,y=rnd()*H;
       ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+30-rnd()*60,y+6-rnd()*12); ctx.stroke();
     }
-    drawOuterFrame(BROWN,'rgba(107,58,38,.4)');
     /* 标题区 */
     ctx.fillStyle=SOFT; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
     ctx.font=`500 20px ${SANS}`; setTracking(7);
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
     ctx.fillStyle=INK; ctx.font=`500 46px ${SERIF}`;
-    ctx.fillText(shareTitle,82,164);
-    ctx.strokeStyle='rgba(107,58,38,.45)'; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.moveTo(84,192); ctx.lineTo(W-84,192); ctx.stroke();
-    /* 地图框（高度让位给大字底部） */
-    const mapX=72,mapY=214,mapW=W-144,mapH=612;
+    ctx.fillText(shareTitle,62,120);
+    /* 大数字：标题正下方 */
+    drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:SOFT,accent:BROWN});
+    /* 外框 + 地图框（撞色/路线加框，章/邮票无框） */
+    ctx.strokeStyle=BROWN; ctx.lineWidth=2.5; ctx.strokeRect(28,28,W-56,H-56);
+    ctx.strokeStyle='rgba(107,58,38,.45)'; ctx.lineWidth=1; ctx.strokeRect(36,36,W-72,H-72);
+    const mapX=56,mapY=316,mapW=W-112,mapH=H-316-56; /* 字与图间距拉大 */
     const {project}=drawMap(mapX,mapY,mapW,mapH,{
-      mapBg:'#FBF7EE',visitedFill:'rgba(107,58,38,.07)',visitedStroke:'rgba(120,105,85,.42)',
+      mapBg:null,visitedFill:'rgba(107,58,38,.07)',visitedStroke:'rgba(120,105,85,.42)',
       unvisitedFill:null,unvisitedStroke:'rgba(120,105,85,.3)',
       noMarkers:true,noHome:true,labels:null
     });
@@ -1520,15 +1310,10 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     });
     drawHomeMark(project,BROWN);
     labelMajors(pts,majors,BROWN,18,false,{minX:mapX+16,maxX:mapX+mapW-16,minY:mapY+28,maxY:mapY+mapH-28});
-    drawMapFrame(mapX,mapY,mapW,mapH,BROWN,'rgba(107,58,38,.35)');
-    /* 大字底部：米白纸纹棕色配色（无口号） */
-    drawBigStatsFooter({
-      x:72,width:W-144,top:850,ink:INK,soft:SOFT,accent:BROWN,
-      arrowBg:BROWN,arrowColor:'#F5F1E8',listColor:BROWN
-    });
+    ctx.strokeStyle=BROWN; ctx.lineWidth=2; ctx.strokeRect(mapX,mapY,mapW,mapH);
   }
 
-  /* ================= 样式 5：护照章 · 整齐 ================= */
+  /* ================= 样式 3：护照章 · 整齐 ================= */
   function drawStamps(){
     const PAPER='#FBF8EF',INK='#3A342A',SOFT='#8A7D68';
     ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
@@ -1553,13 +1338,10 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
     ctx.fillStyle=INK; ctx.font=`500 50px ${SERIF}`;
-    ctx.fillText(shareTitle,62,136);
-    ctx.fillStyle=SOFT; ctx.font=`500 20px ${SANS}`; setTracking(2.5);
-    ctx.fillText(statsLine(),64,178);
+    ctx.fillText(shareTitle,62,120);
     setTracking(0);
-    ctx.strokeStyle='rgba(138,125,104,.55)'; ctx.lineWidth=2; ctx.setLineDash([2,9]);
-    ctx.beginPath(); ctx.moveTo(48,202); ctx.lineTo(W-48,202); ctx.stroke();
-    ctx.setLineDash([]);
+    /* 大数字：标题正下方 */
+    drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:SOFT,accent:INK}); /* & 用深色，不用红色 */
 
     /* 每国/每省一章：年份取首次到访年，按首次到访顺序排 */
     const stampData=(china
@@ -1571,11 +1353,16 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
         }))).sort((a,b)=>(a.year||9999)-(b.year||9999));
     const INKS=['#274690','#1E7A4C','#6C3FA0','#B03A2E','#2B2B2B','#1F6F8B','#A05A17'];
     const n=Math.max(1,stampData.length);
-    const cols=n<=4?2:3, rows=Math.ceil(n/cols);
-    const areaY=222, areaH=H-areaY-26;
-    const cellW=Math.min((W-90)/cols,400), cellH=Math.min(areaH/rows,360);
+    /* 章区占标题/大数字下方大面积：选列数让章尽量大（宽形章直径约 2.9r、高约 2.04r） */
+    const areaY=310, areaH=1102; /* 字与章间距拉大 */
+    let cols=2, rows=Math.ceil(n/2), cellW=0, cellH=0, baseR=-1;
+    for(let c=2;c<=6;c++){
+      const rws=Math.ceil(n/c);
+      const cw=Math.min((W-90)/c,460), ch=Math.min(areaH/rws,440);
+      const rr=Math.min(cw/3.05,ch/2.15,160);
+      if(rr>baseR){ cols=c; rows=rws; cellW=cw; cellH=ch; baseR=rr; }
+    }
     const gridX=(W-cellW*cols)/2, gridY=areaY+(areaH-cellH*rows)/2;
-    const baseR=Math.min(cellW*0.42,cellH*0.44);
 
     function arcText(text,cx,cy,radius,centerAngle,flip,fs,color){
       ctx.save();
@@ -1673,7 +1460,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       }
       ctx.restore();
     }
-    const ICONS={'中国':'greatwall','香港':'harbour','澳门':'facade','台湾':'taipei','日本':'torii','韩国':'palace','泰国':'watArun','新加坡':'merlion','马来西亚':'towers','印尼':'volcano','越南':'boat','埃及':'pyramid','澳洲':'opera','澳大利亚':'opera','新西兰':'kiwi','法国':'eiffel','美国':'liberty','英国':'bigben','意大利':'colosseum','加拿大':'maple'};
+    const ICONS={'中国':'panda','香港':'harbour','澳门':'facade','台湾':'taipei','日本':'torii','韩国':'palace','泰国':'watArun','新加坡':'merlion','马来西亚':'towers','印尼':'volcano','越南':'boat','埃及':'pyramid','澳洲':'opera','澳大利亚':'opera','新西兰':'kiwi','法国':'eiffel','美国':'liberty','英国':'bigben','意大利':'colosseum','加拿大':'maple'};
     const PROVINCE_ICONS={'北京':'temple','天津':'ferris','河北':'archbridge','山西':'cliffTemple','内蒙古':'yurt','辽宁':'shenyang','吉林':'crater','黑龙江':'icecastle','上海':'pearl','江苏':'garden','浙江':'westlake','安徽':'pine','福建':'tulou','江西':'tengwang','山东':'taishan','河南':'shaolin','湖北':'craneTower','湖南':'juzizhou','广东':'canton','广西':'guilin','海南':'coconut','重庆':'hongya','四川':'panda','贵州':'village','云南':'elephant','西藏':'potala','陕西':'warrior','甘肃':'mogao','青海':'qinghai','宁夏':'xixia','新疆':'grape','香港':'harbour','澳门':'facade','台湾':'taipei'};
     const FALLBACK=china?['mountain','wave','pagoda']:['plane','star','mountain','wave','skyline'];
 
@@ -1681,8 +1468,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       const col=i%cols, row=Math.floor(i/cols);
       const inRow=Math.min(cols,n-row*cols);
       const rowOffset=(cols-inRow)*cellW/2;
-      const isChina=!china&&st.country==='中国';
-      const r=baseR*(isChina?1.08:1);
+      const r=baseR;
       const shape=i%6; /* 圆/矩形/椭圆/六边形/波浪边/屋顶形 */
       const cx=gridX+rowOffset+cellW*(col+0.5);
       const cy=gridY+cellH*(row+0.5);
@@ -1698,11 +1484,11 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
         ctx.lineWidth=2; shareRoundRect(ctx,-w/2+11,-h/2+11,w-22,h-22,11); ctx.stroke();
         ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.font=`700 ${fs}px ${SANS}`; setTracking(2);
-        ctx.fillText(st.label,0,-h/2+34);
+        ctx.fillText(st.label,0,-h/2+Math.max(24,r*0.32));
         setTracking(0);
         stampIcon((china?PROVINCE_ICONS[st.country]:ICONS[st.country])||FALLBACK[i%FALLBACK.length],0,2,r*0.34,color);
         ctx.font=`700 ${Math.round(fs*0.92)}px ${SANS}`; setTracking(3);
-        ctx.fillText(`★ ${st.year||T('家','HOME')} ★`,0,h/2-32);
+        ctx.fillText(`★ ${st.year||T('家','HOME')} ★`,0,h/2-Math.max(22,r*0.3));
         setTracking(0);
       } else if(shape>=3){
         const poly=(pts)=>{ ctx.beginPath(); pts.forEach((pt,k)=>k?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1])); ctx.closePath(); };
@@ -1735,8 +1521,9 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
         ctx.beginPath(); ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2); ctx.stroke();
         ctx.lineWidth=2;
         ctx.beginPath(); ctx.ellipse(0,0,rx-12,ry-12,0,0,Math.PI*2); ctx.stroke();
-        arcText(st.label,0,0,ry-30,-Math.PI/2,false,shape===2?Math.round(fs*0.85):fs,color);
-        arcText(`★ ${st.year||T('家','HOME')} ★`,0,0,ry-30,Math.PI/2,true,Math.round(fs*(shape===2?0.8:0.95)),color);
+        const arcR=Math.max(ry-30,ry*0.62);
+        arcText(st.label,0,0,arcR,-Math.PI/2,false,shape===2?Math.round(fs*0.85):fs,color);
+        arcText(`★ ${st.year||T('家','HOME')} ★`,0,0,arcR,Math.PI/2,true,Math.round(fs*(shape===2?0.8:0.95)),color);
         stampIcon((china?PROVINCE_ICONS[st.country]:ICONS[st.country])||FALLBACK[i%FALLBACK.length],0,shape===2?r*0.02:0,r*(shape===2?0.29:0.4),color);
       }
       /* 做旧：纸色噪点擦出墨迹斑驳 */
@@ -1752,7 +1539,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   }
 
   /* ===== 样式 6 共用：地区特色小插画（扁平图形） ===== */
-  const LANDMARK_KIND={'中国':'greatwall','香港':'harbour','澳门':'facade','台湾':'taipei','日本':'torii','韩国':'palace','泰国':'watArun','新加坡':'merlion','马来西亚':'towers','印尼':'volcano','越南':'boat','埃及':'pyramid','澳洲':'opera','澳大利亚':'opera','新西兰':'kiwi','法国':'eiffel','美国':'liberty','英国':'bigben','意大利':'colosseum','加拿大':'maple'};
+  const LANDMARK_KIND={'中国':'panda','香港':'harbour','澳门':'facade','台湾':'taipei','日本':'torii','韩国':'palace','泰国':'watArun','新加坡':'merlion','马来西亚':'towers','印尼':'volcano','越南':'boat','埃及':'pyramid','澳洲':'opera','澳大利亚':'opera','新西兰':'kiwi','法国':'eiffel','美国':'liberty','英国':'bigben','意大利':'colosseum','加拿大':'maple'};
   function drawLandmark(g,kind,cx,cy,s,P){
     /* P={main,accent,dark,light}; 坐标单位 -1..1 × s */
     g.save(); g.translate(cx,cy);
@@ -2290,7 +2077,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     ['#F6D9C8',{main:'#C0392B',accent:'#D9A441',dark:'#5C3A28',light:'#FFF6E8'}],
     ['#D8EAD9',{main:'#3E7C4F',accent:'#E8B84B',dark:'#2C4A3A',light:'#FFFDF4'}]];
 
-  /* ================= 样式 6：邮票地图 ================= */
+  /* ================= 样式 4：邮票地图 ================= */
   function drawStampMap(){
     const INK='#2A2E2B';
     ctx.fillStyle='#A9BFB2'; ctx.fillRect(0,0,W,H);
@@ -2298,7 +2085,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       ctx.fillStyle=`rgba(255,255,255,${.02+rnd()*.05})`;
       ctx.fillRect(rnd()*W,rnd()*H,1+rnd()*2,1+rnd()*2);
     }
-    const mapX=-90,mapY=170,mapW=W+180,mapH=1020;
+    const mapX=-90,mapY=310,mapW=W+180,mapH=H-310; /* 字与图间距拉大，地图占下方大面积 */
     const {project}=drawMap(mapX,mapY,mapW,mapH,{
       mapBg:null,visitedFill:'#2F3532',visitedStroke:china?'rgba(247,243,234,.28)':null,
       unvisitedFill:china?'#687A70':'#2F3532',unvisitedStroke:china?'rgba(247,243,234,.28)':null,
@@ -2308,10 +2095,9 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
     /* 邮票尺寸与力导向排布：锚点在国家大致位置，互相避让 */
     const stamps=majors.map((m,i)=>{
       const [ax,ay]=project(m.lng,m.lat);
-      const big=!china&&m.country==='中国';
       const landscape=i%3===1;
-      const w=big?168:(china?(landscape?136:112):(landscape?164:134));
-      const h=big?198:(china?(landscape?104:134):(landscape?126:160));
+      const w=china?(landscape?146:120):(landscape?176:144);
+      const h=china?(landscape?114:144):(landscape?135:172);
       return {m,ax,ay,x:ax,y:ay,w,h,rot:((i*53)%7-3)*0.022,
         year:china?(m.year||T('家','HOME')):Math.min(...selected.filter(t=>t.country===m.country).map(t=>t.y))};
     });
@@ -2319,7 +2105,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       stamps.forEach(s=>{
         s.x+=(s.ax-s.x)*0.012; s.y+=(s.ay-s.y)*0.012;
         s.x=Math.max(s.w/2+14,Math.min(W-s.w/2-14,s.x));
-        s.y=Math.max(240+s.h/2,Math.min(1210-s.h/2,s.y));
+        s.y=Math.max(318+s.h/2,Math.min(1400-s.h/2,s.y));
       });
       for(let i=0;i<stamps.length;i++) for(let j=i+1;j<stamps.length;j++){
         const a=stamps[i],b=stamps[j];
@@ -2358,7 +2144,7 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       const art=(china?PROVINCE_ART[s.m.country]:STAMP_ART[s.m.country])||ART_FALLBACK[i%ART_FALLBACK.length];
       g.fillStyle='#F7F1DE'; g.fillRect(0,0,s.w,s.h);
       g.fillStyle=art[0]; g.fillRect(9,9,s.w-18,s.h-18);
-      drawLandmark(g,(china?PROVINCE_LANDMARK_KIND[s.m.country]:LANDMARK_KIND[s.m.country])||(china?'mountain':'star'),s.w/2,s.h/2-8,Math.min(s.w,s.h)*0.36,art[1]);
+      drawLandmark(g,(china?PROVINCE_LANDMARK_KIND[s.m.country]:LANDMARK_KIND[s.m.country])||(china?'mountain':'star'),s.w/2,s.h/2-4,Math.min(s.w,s.h)*0.32,art[1]);
       g.fillStyle=art[1].dark; g.textAlign='left'; g.textBaseline='alphabetic';
       let nfs=china?17:15; g.font=`700 ${nfs}px ${SANS}`;
       while(g.measureText(s.m.label).width>s.w-30&&nfs>10){ nfs--; g.font=`700 ${nfs}px ${SANS}`; }
@@ -2380,44 +2166,23 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
       ctx.restore();
     });
     drawHomeMark(project,'#F7F3EA');
-    /* 标题与统计极简 */
+    /* 标题与大数字 */
     ctx.fillStyle=INK; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
     ctx.font=`600 20px ${SANS}`; setTracking(6);
     ctx.textAlign='right'; setTracking(3);
     ctx.textAlign='left'; setTracking(0);
     ctx.font=`500 46px ${SERIF}`;
-    ctx.fillText(shareTitle,62,140);
-    ctx.fillStyle='rgba(42,46,43,.72)'; ctx.font=`500 19px ${SANS}`; setTracking(2);
-    ctx.textAlign='center';
-    const stampNames=majors.map(m=>m.label).join('  ·  ');
-    const stampLines=[]; let stampLine='';
-    stampNames.split('  ·  ').forEach(n=>{
-      const cand=stampLine?stampLine+'  ·  '+n:n;
-      if(ctx.measureText(cand).width>W-200&&stampLine){ stampLines.push(stampLine); stampLine=n; }
-      else stampLine=cand;
-    });
-    if(stampLine) stampLines.push(stampLine);
-    const stampLineH=stampLines.length>1?Math.min(42,126/(stampLines.length-1)):42;
-    const stampStatsY=H-56;
-    const stampStartY=stampStatsY-58-(stampLines.length-1)*stampLineH;
-    stampLines.forEach((l,i)=>ctx.fillText(l,W/2,stampStartY+i*stampLineH));
-    ctx.textAlign='left';
-    ctx.font=`500 20px ${SANS}`; setTracking(2.5);
-    ctx.fillStyle='rgba(42,46,43,.8)';
-    ctx.fillText(statsLine(),64,stampStatsY);
-    setTracking(0); ctx.textAlign='left';
+    ctx.fillText(shareTitle,62,120);
+    /* 大数字：标题正下方 */
+    drawBigStatsHeader({x:62,width:W-124,baseY:222,ink:INK,soft:'rgba(42,46,43,.62)',accent:'#47685A'});
   }
 
-
-  if(style==='poster') drawPoster();
-  else if(style==='ocean') drawOcean();
-  else if(style==='route') drawRoute();
+  if(style==='route') drawRoute();
   else if(style==='stamps-neat') drawStamps();
   else if(style==='stampmap') drawStampMap();
-  else drawMinimal();
+  else drawPoster();
 
   if(returnDataUrl) return canvas.toDataURL('image/png');
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
   a.href=url;
@@ -2431,7 +2196,7 @@ const sharePreviewCache=new Map();
 function openShareStyleMenu(){
   const old=document.getElementById('share-style-menu');
   if(old) old.remove();
-  let lang=(typeof UI_LANG!=='undefined'?UI_LANG:'zh'), scope='world', selectedStyle='minimal';
+  let lang=(typeof UI_LANG!=='undefined'?UI_LANG:'zh'), scope='world', selectedStyle='poster';
   /* 年份多选状态：null=全部；打开菜单时先跟随页面当前年份筛选，之后在菜单里自由改 */
   let selectedYears=(typeof activeYear!=='undefined'&&activeYear!=='all')?new Set([Number(activeYear)]):null;
   let previewRun=0;
@@ -2574,7 +2339,7 @@ function openShareStyleMenu(){
       };
       grid.appendChild(btn);
     });
-    /* 依次实时渲染 6 张预览（用户自己的数据，270×360），结果缓存；切换语言/范围自动换图 */
+    /* 依次实时渲染 4 张预览（用户自己的数据，270×360），结果缓存；切换语言/范围自动换图 */
     const runId=++previewRun;
     const yearKey=selectedYears?[...selectedYears].sort((a,b)=>a-b).join(','):'all';
     const yearArg=selectedYears?[...selectedYears]:'all';

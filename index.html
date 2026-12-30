@@ -2214,12 +2214,13 @@ async function exportShareImage(returnDataUrl,style,scope,lang,scale,yearSelecti
   else drawPoster();
 
   if(returnDataUrl) return canvas.toDataURL('image/png');
-  const url=URL.createObjectURL(blob);
+  const blob=await new Promise(resolve=>{ try{ canvas.toBlob(resolve,'image/png'); }catch(e){ resolve(null); } });
+  const url=blob?URL.createObjectURL(blob):canvas.toDataURL('image/png');
   const a=document.createElement('a');
   a.href=url;
   a.download=`travel-log-${china?'china-':''}${style}-${lang}-${yearFileLabel}.png`;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  if(blob) setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 /* 样式预览缩略图缓存：用用户自己的数据实时渲染，随语言/范围/年份更新 */
 const sharePreviewCache=new Map();
